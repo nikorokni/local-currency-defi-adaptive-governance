@@ -1,15 +1,33 @@
 %!TEX TS-program = pdflatex
 \PassOptionsToPackage{a4paper,margin=1in}{geometry}
-\documentclass[sn-vancouver,Numbered]{sn-jnl}
+\documentclass[10pt]{article}
 
+\usepackage{geometry}
 \usepackage{amsmath,amssymb}
+\newsavebox{\journalTable}
+\newcommand{\journalfit}[1]{\sbox{\journalTable}{#1}%
+  \ifdim\wd\journalTable>\textwidth
+    \resizebox{\textwidth}{!}{\usebox{\journalTable}}%
+  \else\usebox{\journalTable}\fi}
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{multirow}
 \usepackage{tabularx}
 \usepackage{threeparttable}
 \usepackage{url}
+\def\UrlBreaks{\do\/\do-\do\_}
+\Urlmuskip=0mu plus 2mu
 \usepackage{xcolor}
+\usepackage[authoryear,round]{natbib}
+\usepackage{hyperref}
+\setlength{\emergencystretch}{3em}
+\raggedbottom
+\renewcommand{\floatpagefraction}{.60}
+\renewcommand{\topfraction}{.85}
+\renewcommand{\textfraction}{.12}
+\DeclareFontShape{OT1}{cmr}{m}{n}{<-> cmr10}{}
+\DeclareFontShape{OML}{cmm}{m}{it}{<-> cmmi10}{}
+\DeclareFontShape{OMS}{cmsy}{m}{n}{<-> cmsy10}{}
 
 \hypersetup{
   pdftitle={Adaptive Governance, Oracle Latency, and Automated Risk Engine Design for Local-Currency DeFi Lending Protocols},
@@ -22,104 +40,229 @@
 \newcommand{\usd}{\mathrm{USD}}
 \newcommand{\clip}{\operatorname{clip}}
 \newcommand{\E}{\mathbb{E}}
+\newcommand{\flowrow}[2]{%
+  \fcolorbox{black!20}{black!2}{\parbox[c][3.0em][c]{0.190\textwidth}{\raggedright\bfseries #1}} &
+  $\longrightarrow$ &
+  \fcolorbox{black!20}{white}{\parbox[c][3.0em][c]{0.650\textwidth}{\raggedright #2}}\\[0.55em]}
 
+
+\makeatletter
+\renewcommand{\figurename}{Fig.}
+\long\def\@makecaption#1#2{%
+  \vskip\abovecaptionskip
+  \sbox\@tempboxa{\textbf{#1}\enspace #2}%
+  \ifdim\wd\@tempboxa>\hsize
+    \textbf{#1}\enspace #2\par
+  \else
+    \global\@minipagefalse
+    \hb@xt@\hsize{\hfil\box\@tempboxa\hfil}%
+  \fi
+  \vskip\belowcaptionskip}
+\makeatother
 \begin{document}
 
-\title[Adaptive Governance and Oracle Architecture]{Adaptive Governance, Oracle Latency, and Automated Risk Engine Design for Local-Currency DeFi Lending Protocols}
+\begin{center}
+{\Large\bfseries Adaptive Governance, Oracle Latency, and Automated Risk Engine Design for Local-Currency DeFi Lending Protocols\par}
+\vspace{.75em}
+Niko Rokni Lamouki and Salma Soofiyan\\[.4em]
+School of Architecture, Computing and Engineering\\
+University of East London, London, United Kingdom\\
+Corresponding author: Salma Soofiyan\\
+\texttt{s.soofiyan@uel.ac.uk}
+\end{center}
 
-\author*[1]{\fnm{Niko} \sur{Rokni Lamouki}}
-\email{nrokni@uel.ac.uk}
-\author[1]{\fnm{Salma} \sur{Soofiyan}}
+\begin{abstract}
+A local-currency lending protocol can face separate delays in observing prices
+and executing risk decisions. It can also face a shortage of liquidity even
+when both processes work as intended. We evaluate a bounded controller for the
+borrowing rate, debt ceiling and liquidation ratio, with an optional pause on
+new draws. Four-month scenarios use joint monthly Argentine peso or Turkish
+lira and Ether (ETH) returns, disaggregated to six-hour steps. Across 6,000 common paths
+per currency, the full controller reduces simulated material bad debt from
+15.72\% to 0.10\% for the Argentine peso (ARS) and from 14.70\% to 0.05\% for the Turkish lira (TRY) relative to a
+fixed-policy composite oracle. New borrowing is paused in about 30\% of
+intervals. At a matched mean cumulative credit target of 0.15 initial-ceiling units,
+simulated bad-debt incidence is 4.90 percentage points lower for ARS and 5.00
+for TRY under the full controller. Correlated price errors delay reopening,
+and reduced market depth increases severe depegs even with the breaker.
+A three-day Ethereum diagnostic finds a median Chainlink ETH price update in US dollars
+interval of 4.4 minutes. Counterfactual delays imposed on two observed
+collateral-price inputs produce wider pricing gaps than a delay imposed on one.
+The ETH data describe collateral-price timing. The lending results are
+conditional on synthetic intramonth paths and modelled foreign exchange segmentation.
+\end{abstract}
 
-\affil*[1]{\orgdiv{School of Architecture, Computing and Engineering},
-\orgname{University of East London},
-\orgaddress{\street{Docklands Campus}, \city{London}, \postcode{E16 2RD},
-\country{United Kingdom}}}
+\noindent\textbf{Keywords}\quad Decentralised finance; local-currency lending;
+price oracles; governance delay; circuit breakers; stress testing
 
-\abstract{Local-currency decentralized-finance (DeFi) lending creates a control problem that does not arise in the same form for a deep, continuously traded USD stablecoin. The protocol must distinguish an official foreign-exchange reference from the price at which users can actually sell the token, combine feeds that update at different speeds, and change risk parameters before debt issuance amplifies a market dislocation. We design and stress-test an automated risk engine that maps estimated collateral volatility, decentralized-exchange (DEX) basis, oracle disagreement, and utilisation into bounded updates of the borrowing rate, debt ceiling, and liquidation ratio. A three-source median oracle and a circuit breaker are evaluated against a static single-oracle benchmark, a 48-hour delayed decentralized-autonomous-organization (DAO) benchmark, and an adaptive design without a breaker. Calibration uses 42 joint monthly Argentine-peso (ARS), Turkish-lira (TRY), and ETH returns from January 2020 to July 2023. Monthly observations are preserved exactly while adverse moves are assigned to random six-hour intervals. The main experiment contains 6,000 four-month moving-block bootstrap paths per currency and architecture, supplemented by 39 realised rolling windows, attack, latency, official--parallel-rate, governance-delay, and controller-ablation exercises. In the stated counterfactual, static single-oracle bad-debt probability is 15.4\% for ARS and 14.0\% for TRY; the full architecture reduces it to 0.28\% and 0.20\%. A DEX discount above 10\% occurs in every static and 48-hour delayed-DAO path. The full architecture reduces this severe-depeg probability to zero for ARS and 25.0\% for TRY. Protection is costly: new borrowing is paused in 28.0\% and 29.1\% of six-hour intervals, and cumulative credit falls from approximately 0.70 to 0.20--0.22 initial-ceiling units. A one-source attack twice the baseline magnitude raises pooled static bad-debt probability from 14.4\% to 20.4\%, while the robust architecture remains at 0.33\%. The residual TRY failures show that governance cannot manufacture arbitrage balance sheet or settlement capacity: an automated controller can stop endogenous issuance, but it cannot guarantee a peg when background conversion flow alone overwhelms the market. The estimates are reproducible design stresses, not forecasts or evidence from a deployed ARS- or TRY-denominated protocol.}
-
-\keywords{Decentralized finance, local-currency stablecoins, adaptive governance, price oracles, circuit breakers, foreign exchange, protocol risk, moving-block bootstrap}
-
-\maketitle
+\noindent\textbf{JEL classification}\quad C63, G23, G32
 
 \section{Introduction}\label{sec:introduction}
 
-In DeFi lending, a parameter is part of the solvency mechanism. A borrowing rate changes the incentive to create debt; a debt ceiling limits the protocol's exposure to an asset and its surrounding market; a liquidation ratio determines how much price movement can occur before collateral is sold. These parameters are often encoded in smart contracts, yet their levels or functional forms remain subject to governance. A token-holder vote, risk-committee recommendation, governance spell, and security delay can be appropriate for structural changes. The same sequence can be too slow when collateral falls, an exchange-rate reference becomes stale, or an on-chain venue is manipulated within hours.
+A collateralised lending protocol must decide how much debt a borrower can draw
+and when to liquidate a position. Both decisions depend on the prices available
+to the protocol. In a hypothetical local-currency stablecoin market, the official
+FX rate, the rate available for conversion and the decentralised exchange (DEX)
+price can differ. The difference can widen when borrowers sell newly issued tokens
+for hard currency and intermediaries have limited capacity to absorb the flow.
 
-The timing problem is sharper for a hypothetical stablecoin denominated in a high-inflation local currency. At least three prices coexist. The \emph{official reference} determines the declared local-currency value; the \emph{parallel or executable reference} reflects the price at which hard currency may actually be obtained; and the \emph{DEX price} reflects the balance sheets, liquidity, and settlement access of on-chain intermediaries. These prices can separate exactly when users have the greatest incentive to draw a local-currency liability and exchange it for USDC or another hard-currency asset. A delayed official feed may be manipulation-resistant but economically unrepresentative. A thin DEX feed may be current but manipulable. Medianization reduces one-source attacks, but a median of stale or institutionally different prices is not automatically a ground truth.
+Price observations and policy actions have separate clocks. A stale feed can
+misvalue debt even if the controller acts immediately. A fresh feed can signal
+stress while a proposed rate or ceiling change is still waiting to execute.
+Aave documents adjustable collateral and borrowing limits
+(Aave, n.d.-a, n.d.-b); Maker executive actions illustrate a separate
+security delay \citep{MakerVote2024}; and Chainlink feeds update on deviation or
+heartbeat conditions \citep{ChainlinkFeeds}. These mechanisms motivate testing
+observation lag and execution delay separately.
 
-This paper is the fourth in a sequence on local-currency DeFi lending. The first paper estimated the counterfactual erosion of ARS- and TRY-denominated debt using public MakerDAO ETH-A borrowing events \cite{RokniLamouki2026Debt}. The second added joint FX and crypto-collateral shocks, interest accrual, liquidation, bad debt, and reserves \cite{RokniLamouki2026Solvency}. The third separated the official reference from a DEX execution price and studied liquidity-provider participation, finite arbitrage capital, and redemption capacity \cite{RokniLamouki2026Peg}. Those papers exposed a remaining assumption: they applied policy parameters mechanically and did not make the governance/oracle loop itself an object of design.
-
-Real protocols illustrate the institutional relevance. Aave defines borrow caps, collateral factors, and liquidation thresholds as risk parameters monitored by service providers and adjustable by governance \cite{AaveReserve,AaveRisk}. Maker/Sky executive actions have changed debt ceilings, fees, and liquidation parameters and can be subject to a governance security-module delay; an October 2024 executive notice, for example, reported a 16-hour delay \cite{MakerVote2024}. Chainlink data feeds update under deviation and heartbeat rules rather than as continuous streams and advise applications to verify timestamps and adopt a pause or alternate mode when answers are not sufficiently fresh \cite{ChainlinkFeeds}. Each mechanism is reasonable in isolation. Their joint behaviour under a moving FX reference, collateral jump, DEX discount, and governance delay is not obvious.
-
-We ask four research questions:
+Three companion working papers study the borrower-side erosion of local-currency
+debt, protocol solvency under joint FX and collateral shocks, and peg support with
+finite arbitrage and redemption capacity
+(Rokni Lamouki and Soofiyan, 2026, unpublished companion studies). Their individual titles and research roles are documented in Appendix~\ref{app:companion-records}.
+We make the oracle and governance loop part of the model. The controller uses
+observed price changes, source disagreement, the modelled DEX basis and debt
+utilisation to propose bounded changes to the borrowing rate, ceiling and
+liquidation ratio. A separate breaker can stop new origination. The fixed-policy
+median benchmark separates the price-estimation change from the joint policy
+response. This design complements work on adaptive lending rates and collateral
+rules \citep{Bastankhah2024,Xu2023} by testing them in a setting where valuation
+and settlement can occur in different FX domains.
 
 \begin{description}
-  \item[RQ1] How do oracle latency, one-source manipulation, and disagreement between official and executable FX prices affect valuation error, liquidation quality, and bad debt?
-  \item[RQ2] Can a bounded automated controller for the borrowing rate, debt ceiling, and liquidation ratio reduce loss without creating unstable parameter oscillation?
-  \item[RQ3] What incremental protection does a circuit breaker provide, and how much credit access does that protection consume?
-  \item[RQ4] How rapidly does the benefit of adaptive governance deteriorate when parameter execution is delayed from six hours to conventional DAO time scales?
+\item[RQ1] How do settlement-domain differences, stale observations and source
+manipulation affect valuation and liquidation?
+\item[RQ2] How much does bounded adaptation reduce losses relative to fixed policy,
+and what evidence supports local convergence?
+\item[RQ3] How does a pause change losses, peg support and credit availability,
+including when mean issuance is matched or market depth falls?
+\item[RQ4] How does the performance of the adaptive policy change as execution
+takes longer, holding the observation process fixed?
 \end{description}
 
-The contribution is a reproducible architecture comparison rather than a claim that one numerical rule is universally optimal. First, the model composes an official FX source, a DEX price, and an independent reference feed and makes cross-source disagreement a state variable. Second, it couples oracle quality to a lending book, opportunistic borrowing during manipulation, liquidation at contemporaneous true value, and a persistent DEX discount created by token sales. Third, it specifies a transparent risk score and rate-limited control law instead of a black-box policy. Fourth, it implements a breaker that pauses new draws while preserving repayments and collateral top-ups. Fifth, it separates loss reduction from the real option value of credit by reporting bad debt, severe depeg, accepted borrowing, rates, ceilings, and pause time together.
-
-The main result is conditional but sharp. The full architecture materially reduces bad debt in both currencies, and it prevents a severe ARS depeg in the main simulation. It does not eliminate severe TRY depegs because some bootstrapped TRY moves generate background conversion pressure above arbitrage capacity before protocol-originated issuance can be stopped. This is a useful boundary: oracle engineering and governance speed can control endogenous exposure, but neither creates market depth. A safety claim that ignores this boundary would be stronger than the model supports.
+The main contribution is a paired, reproducible counterfactual comparison with
+observable returns and explicit action timing. Losses fall under joint adaptation,
+including in the credit-matched comparison. The strongest additional benefit of
+the breaker is peg support, accompanied by a substantial loss of access to new
+draws. Residual depegs depend on liquidity and the market regime. The Ethereum
+observations provide a separate check on collateral-feed cadence. The paper
+uses synthetic high-frequency FX paths and does not estimate live ARS or TRY
+lending effects.
 
 \section{Related Literature and Research Gap}\label{sec:literature}
 
+This section positions the study at the intersection of four research streams
+that are usually examined separately. The first concerns oracle construction:
+how an off-chain or venue-specific price becomes a contract input, and how
+latency, aggregation and manipulation affect that transformation. The second
+concerns algorithmic lending and governance, where rates, collateral rules and
+exposure limits jointly determine the evolution of the loan book. The third
+concerns stablecoin parity in segmented foreign-exchange markets, where a
+declared unit of account need not coincide with an executable conversion price.
+The fourth concerns simulation robustness, because the available monthly record
+is too short to estimate a high-dimensional controller without strong
+assumptions. Reading these literatures together exposes the paper's research
+gap. Existing work offers rigorous treatments of individual oracle failures,
+liquidation incentives, lending feedback and arbitrage capacity, but less is
+known about a local-currency system in which price sources represent different
+settlement domains and risk decisions execute on a separate clock. The review
+therefore proceeds from measurement to control, then to market capacity and
+finally to the finite-sample tools used to assess parameter robustness. This
+ordering also clarifies the scope of the contribution. The paper does not
+propose a universal price oracle, estimate an optimal policy from live
+local-currency lending data, or claim global stability. It constructs an
+auditable decision rule and evaluates how its protection changes when the
+quality of the price state, the speed of execution or the capacity of the
+secondary market is altered. The synthesis at the end of the section converts
+the four streams into the explicit mechanism tested in the remainder of the
+paper.
+
 \subsection{Oracle construction, manipulation, and liquidation}
 
-Smart contracts cannot observe an off-chain price without choosing a trust and timing model. Eskandari et al. \cite{Eskandari2021} decompose an oracle into the path from ground truth through data sources, aggregation, transport, and contract integration; failure can enter at every stage. Flash-loan evidence shows that a temporarily displaced venue price can change borrowing capacity and liquidation within a transaction or a short block interval \cite{Qin2021}. Manipulation-resistant designs consequently combine medians, time weighting, and multiple observation windows, but resistance is purchased with latency when the underlying market moves abruptly \cite{Bai2025}. Sadeghi and Feinstein \cite{Sadeghi2026} formalise the corresponding liquidation trade-off: a hardened or delayed price can reduce manipulation exposure while postponing economically necessary liquidation.
+Smart contracts cannot observe an off-chain price without choosing a trust and timing model. \citet{Eskandari2021} decompose an oracle into the path from ground truth through data sources, aggregation, transport, and contract integration; failure can enter at every stage. Flash-loan evidence shows that a temporarily displaced venue price can change borrowing capacity and liquidation within a transaction or a short block interval \citep{Qin2021}. Manipulation-resistant designs consequently combine medians, time weighting, and multiple observation windows, but resistance is purchased with latency when the underlying market moves abruptly \citep{Bai2024}. \citet{Sadeghi2026} formalise the corresponding liquidation trade-off: a hardened or delayed price can reduce manipulation exposure while postponing economically necessary liquidation.
 
-Liquidation is not only a lender-loss mechanism. Measurements across Aave, Compound, MakerDAO, and dYdX show that prevalent designs can incentivise liquidators while selling more discounted collateral than is necessary from the borrower's perspective \cite{QinLiquidations2021}. That evidence motivates reporting unnecessary liquidation separately from bad debt. Operational guidance also treats freshness as an application-level responsibility: Chainlink exposes update timestamps and recommends validation or a safe alternate mode when a feed is not sufficiently current \cite{ChainlinkFeeds}. The resulting design problem has at least three dimensions: numerical validity, temporal freshness, and economic representativeness.
+Liquidation is not only a lender-loss mechanism. Measurements across Aave, Compound, MakerDAO, and dYdX show that prevalent designs can incentivise liquidators while selling more discounted collateral than is necessary from the borrower's perspective \citep{QinLiquidations2021}. That evidence motivates reporting unnecessary liquidation separately from bad debt. Operational guidance also treats freshness as an application-level responsibility: Chainlink exposes update timestamps and recommends validation or a safe alternate mode when a feed is not sufficiently current \citep{ChainlinkFeeds}. The resulting design problem has at least three dimensions: numerical validity, temporal freshness, and economic representativeness.
 
 The third dimension is central here. An official FX rate and a parallel or DEX rate need not be noisy measurements of one latent price; they can be valid prices for different settlement domains. Medianisation can reject one corrupted source, but it cannot decide which institutional domain a liability should settle against. The model therefore retains source disagreement as a controller input rather than treating it as measurement error to be averaged away.
 
+\citet{Nadler2026} measure Chainlink price deviations and their recovery across Ethereum feeds, relating deviations to feed configuration and market conditions. Our shorter collateral-price replay complements that empirical work by imposing specified delays on observed inputs. The lending simulations separately evaluate the risk rule using synthetic oracle observations. \citet{Deng2024} analyse oracle deviations against contract-level safety constraints. Their formal analysis addresses a different outcome from our path-level comparisons of borrowing, liquidations and market liquidity.
+
 \subsection{Algorithmic lending, adaptive control, and governance latency}
 
-DeFi loanable-funds protocols encode utilisation-dependent rates and collateral constraints, while governance selects parameters and sometimes the rule itself \cite{Gudgeon2020,Werner2022}. Compound data confirm that utilisation enters piecewise-linear interest-rate schedules and that volatile assets tend to receive steeper rules \cite{Chaudhary2023}. Chiu et al. \cite{Chiu2023} show theoretically that rigid lending terms can amplify a price--liquidity feedback, whereas sufficiently flexible updates can restore a unique equilibrium in their setting. These results establish that a risk parameter is part of the state-transition mechanism, not merely an administrative number.
+DeFi loanable-funds protocols encode utilisation-dependent rates and collateral constraints, while governance selects parameters and sometimes the rule itself \citep{Gudgeon2020,Werner2022}. Compound data confirm that utilisation enters piecewise-linear interest-rate schedules and that volatile assets tend to receive steeper rules \citep{Chaudhary2023}. \citet{Chiu2023} show theoretically that rigid lending terms can amplify a price--liquidity feedback, whereas sufficiently flexible updates can restore a unique equilibrium in their setting. These results establish that a risk parameter is part of the state-transition mechanism, not merely an administrative number.
 
-Adaptive-governance studies provide closer comparators. Auto.gov uses reinforcement learning to adjust lending parameters and reports improved simulated profitability during oracle attacks \cite{Xu2025}. Bastankhah et al. \cite{Bastankhah2024} separate a fast interest controller from a slower collateral planner and derive convergence and robustness properties. The present study asks a different institutional question: can a deliberately simple, auditable, monotone controller deliver defensive value when the observable state includes FX segmentation, DEX inventory pressure, and execution delay? Its actions are therefore clipped, rate-limited, and restricted to a pre-authorised mandate. Human governance sets the domain and can withdraw authority; the controller does not optimise an unconstrained black-box objective.
+Adaptive-governance studies provide closer comparators. Auto.gov uses reinforcement learning to adjust lending parameters and reports improved simulated profitability during oracle attacks \citep{Xu2023}. \citet{Bastankhah2024} separate a fast interest controller from a slower collateral planner and derive convergence and robustness properties. The present study asks a different institutional question: can a deliberately simple, auditable, monotone controller deliver defensive value when the observable state includes FX segmentation, DEX inventory pressure, and execution delay? Its actions are therefore clipped, rate-limited, and restricted to a pre-authorised mandate. Human governance sets the domain and can withdraw authority; the controller does not optimise an unconstrained black-box objective.
 
 This distinction also separates \emph{decision latency} from \emph{oracle latency}. A current estimate can still be acted on too late, while an immediate action can still be based on stale or institutionally mismatched data. The architecture comparison varies these channels separately and measures the cost of a hard pause in the same outcome vector as loss reduction.
 
 \subsection{Stablecoin parity and emerging-market FX segmentation}
 
-Stablecoin parity depends on redemption access, market liquidity, and arbitrage capacity rather than the declared unit of account alone \cite{Lyons2023,Ma2023}. Emerging-market instruments add capital controls, segmented settlement, and time-varying demand for hard currency \cite{Auer2023}. Aldasoro, Beltran, and Grinberg \cite{Aldasoro2026} show that stablecoin-implied FX prices can diverge from conventional FX prices and that intermediary balance-sheet conditions amplify the response to flows. Together, this literature implies that an oracle can be statistically accurate for one market while economically unsuitable for another.
+Stablecoin parity depends on redemption access, market liquidity, and arbitrage capacity rather than the declared unit of account alone \citep{Lyons2023,Ma2023}. Capital controls and segmented settlement can affect access to hard currency. \citet{Aldasoro2026} show that stablecoin-implied FX prices can diverge from conventional FX prices and that intermediary balance-sheet conditions amplify the response to flows. Together, this literature implies that an oracle can be statistically accurate for one market while economically unsuitable for another.
 
-The companion peg-stability analysis makes finite arbitrage and redemption capacity explicit \cite{RokniLamouki2026Peg}. The present model adds endogenous protocol issuance to that market-capacity channel. Governance may raise the borrowing rate, reduce the ceiling, require more collateral, or stop new draws; it cannot create arbitrage capital or settlement access. A residual depeg under the strongest controller is therefore an economic boundary condition rather than evidence that the controller failed to execute its stated rule.
+The companion peg-stability analysis makes finite arbitrage and redemption capacity explicit (Rokni Lamouki and Soofiyan, 2026, unpublished working paper). The present model adds endogenous protocol issuance to that market-capacity channel. Governance may raise the borrowing rate, reduce the ceiling, require more collateral, or stop new draws; it cannot create arbitrage capital or settlement access. A residual depeg can therefore occur even when the controller applies its prescribed rule.
 
 \subsection{Simulation robustness and topology of stable parameters}
 
-The empirical record is too short to estimate a high-dimensional policy rule without strong structure. We instead use a mechanism-oriented simulation design. Joint FX and ETH dependence is preserved locally with a moving-block bootstrap \cite{Kunsch1989}; architecture comparisons reuse the same paths to remove variation caused only by different shock draws. For coefficient robustness, Latin-hypercube sampling stratifies every marginal parameter range and provides more even coverage than independent random draws in a finite computer experiment \cite{McKay1979}.
+The empirical record is too short to estimate a high-dimensional policy rule without strong structure. We instead use a mechanism-oriented simulation design. Joint FX and ETH dependence is preserved locally with a moving-block bootstrap \citep{Kunsch1989}; architecture comparisons reuse the same paths to remove variation caused only by different shock draws. For coefficient robustness, Latin-hypercube sampling stratifies every marginal parameter range and provides more even coverage than independent random draws in a finite computer experiment \citep{McKay1979}.
 
-A cloud of convergent coefficients can still consist of disconnected islands or contain apparent holes created by sparse sampling. Topological data analysis studies such point-cloud structure across distance scales \cite{Carlsson2009}. We use Vietoris--Rips persistent homology, following the computational pipeline surveyed by Otter et al. \cite{Otter2017}, and compare the largest one-dimensional persistence with matched Latin-hypercube null clouds. This is descriptive evidence about a sampled local basin. It is not a Lyapunov proof, a claim of global contractibility, or a substitute for formal verification.
+A cloud of convergent coefficients can still consist of disconnected islands or contain apparent holes created by sparse sampling. Topological data analysis studies such point-cloud structure across distance scales \citep{Carlsson2009}. We use Vietoris--Rips persistent homology, following the computational pipeline surveyed by \citet{Otter2017}, and compare the largest one-dimensional persistence with matched Latin-hypercube null clouds. This is descriptive evidence about a sampled local basin. It is not a Lyapunov proof, a claim of global contractibility, or a substitute for formal verification.
 
 \subsection{Synthesis and research gap}
 
-The literature provides strong analyses of oracle manipulation, lending feedback, adaptive parameter rules, liquidation, and stablecoin arbitrage, but usually studies these mechanisms separately. The unresolved object is a path-dependent local-currency lending system in which (i) price sources represent distinct settlement domains; (ii) source latency, source manipulation, and governance delay are separate channels; (iii) borrowing feeds back into a persistent DEX discount under finite correction capacity; (iv) the borrowing rate, ceiling, and liquidation ratio move jointly; (v) a breaker preserves deleveraging while stopping new exposure; and (vi) loss, peg support, liquidation quality, credit access, dynamical convergence, and parameter-space topology are evaluated without collapsing them into one welfare score. Figure~\ref{fig:architecture} summarises that integrated object.
+The comparison targets a joint mechanism in which (i) price sources represent distinct settlement domains; (ii) source latency, source manipulation, and governance delay are separate channels; (iii) borrowing feeds back into a persistent DEX discount under finite correction capacity; (iv) the borrowing rate, ceiling, and liquidation ratio move jointly; (v) a breaker stops new origination; and (vi) loss, peg support, liquidation quality, credit access, dynamical convergence, and parameter-space topology are evaluated without collapsing them into one welfare score. Figure~\ref{fig:architecture} summarises that integrated object.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{../figures/figure1_adaptive_architecture.png}
-\caption{Adaptive multi-oracle risk architecture. The controller and breaker consume a common, auditable risk state. Protocol outcomes feed back into utilisation and the DEX basis.}
+\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}p{0.210\textwidth}c p{0.670\textwidth}@{}}
+\flowrow{Price inputs}{Official FX and collateral prices, DEX quotes and an independent reference feed.}
+\flowrow{Observed state}{Median price estimates, oracle-return volatility, source disagreement, source age, DEX basis and marked-debt utilisation.}
+\flowrow{Decision at step $t$}{Bounded rate, ceiling and liquidation-ratio proposals, together with breaker trigger and cooldown state.}
+\flowrow{Execution}{Queued proposals execute at $t+d$; an active breaker blocks new draws but preserves deleveraging actions.}
+\flowrow{Outcomes}{Credit and liquidation alter exposure; token sales alter the DEX basis observed in the next step.}
+\end{tabular}
+\caption{Adaptive multi-oracle risk architecture. Horizontal arrows show the within-step mapping from each labelled input or state block to its calculation or action. Outcomes feed back into utilisation and the DEX basis at the next step. Source: authors' design, typeset in \LaTeX.}
 \label{fig:architecture}
 \end{figure*}
 
 \section{Institutional Design and Safety Objectives}\label{sec:design}
 
-\subsection{Four architectures}
+Institutional design determines which decisions are automated, which remain
+subject to delayed governance and which user actions remain available during an
+emergency. The comparison in this section isolates those choices through five
+architectures: a fixed composite-price benchmark, a fixed median-price control,
+a delayed adaptive policy, a low-delay adaptive policy and the same adaptive
+policy with a breaker. The fixed median is essential because it separates the
+benefit of a better price estimator from the benefit of changing lending
+parameters. The delayed and low-delay policies then isolate execution time while
+holding the state variables and target rules fixed. Finally, the breaker tests
+whether an immediate stop on new exposure adds protection beyond continuous
+changes in the rate, ceiling and liquidation ratio. These architectures are not
+ranked against a single welfare index. A rule that protects lenders can restrict
+credit, raise borrowing costs or liquidate borrowers sooner; a rule that
+preserves access can increase insolvency or peg pressure. The evaluation must
+therefore retain bad debt, depeg incidence, credit, pause time and unnecessary
+liquidation as distinct outcomes. The institutional boundary is equally
+important. A breaker stops origination, not repayment or collateral addition,
+and the proposed deployment mandate permits only restrictive, rate-limited
+actions inside pre-authorised domains. This framing makes the safety objective
+testable without assuming that automation should replace governance. Human
+governance selects sources, bounds and renewal conditions; the automated layer
+responds only to the observable state within that mandate. The two subsections
+below first define the architecture set and then state the trade-offs used to
+judge it.
 
-The experiment compares the architectures in Table~\ref{tab:architectures}. The \emph{static single-oracle} benchmark uses delayed official FX and a DEX collateral quote, fixed at an 8\% borrowing rate, unit debt ceiling, and 150\% liquidation ratio. It is intentionally fragile: the two legs have different governance and manipulation properties. The \emph{delayed DAO} uses a three-source median and computes the adaptive targets, but actions take effect after 48 hours. The \emph{adaptive multi-oracle} applies bounded actions every six hours. The \emph{adaptive multi + breaker} adds a 24-hour minimum cooldown for new draws after a trigger.
+\subsection{Four architectures and an aggregation control}
+The static composite uses delayed official FX and a DEX collateral quote.
+The static median changes the price estimator while retaining the same 8\% annual
+rate, unit ceiling and 150\% liquidation ratio. The delayed DAO uses the median
+and executes proposals after eight six-hour intervals. The adaptive median
+executes the same rule within the current interval. The full architecture adds
+an immediate pause on new draws, with a retriggerable four-interval cooldown.
 
-\begin{table*}[t]
-\centering
-\caption{Architecture comparison.}\label{tab:architectures}
-\small
-\input{../tables/table2_architectures.tex}
-\end{table*}
-
-The breaker is deliberately asymmetric. It sets new borrowing to zero but continues to accept repayment and collateral top-ups. A symmetric pause could protect the protocol's accounting while preventing users from reducing risk; we exclude that unsafe design. Liquidation remains available because a collateral collapse can otherwise accumulate bad debt during the pause.
+The simulator continues to accrue interest and process liquidation during a pause.
+The deployment design reserves repayment and collateral top-ups for existing
+positions. The full economic simulator does not generate voluntary repayment or
+top-up flows, so borrower protection through these actions remains a design objective.
 
 \subsection{Safety objectives and trade-offs}
 
@@ -136,39 +279,70 @@ No scalar objective is imposed ex ante because its weights would conceal distrib
 
 \section{Data and Reproducible Path Construction}\label{sec:data}
 
+The empirical input must support comparisons across architectures without being
+mistaken for a direct record of a live ARS- or TRY-denominated lending protocol.
+This section therefore separates observed monthly market history from the
+scenario assumptions needed to study six-hour oracle and governance delays. The
+observed component is a common panel of ARS/USD, TRY/USD and ETH/USD levels and
+returns. Sampling the FX and ETH returns jointly preserves their local dependence
+within the historical window, while replaying overlapping realised windows
+retains the original ordering as an audit exercise. The unobserved high-frequency
+component is constructed transparently. Monthly endpoints are disaggregated by a
+centred bridge, adverse jumps are placed at random six-hour intervals and a final
+correction forces every simulated month to reproduce its sampled endpoint to
+machine precision. The resulting paths are useful for mechanism comparison, but
+they are not claimed to be reconstructed intramonth observations. The same
+discipline applies to the official--parallel gap, demand elasticity, market depth
+and attack timing: each is a scenario input that is held fixed across paired
+architectures or varied in a named sensitivity. This division establishes the
+identification boundary for the entire paper. Reported differences identify how
+architectures behave inside the specified generator; they do not estimate a
+causal effect in deployed markets. Reproducibility follows from common random
+numbers, deterministic seeds, archived inputs and endpoint checks. The
+subsections first document the calibration panel, then classify empirical and
+scenario inputs, describe the joint block sampler and finally define the
+six-hour bridge used by the oracle, lending and control equations.
+
 \subsection{Common calibration panel}
 
-To preserve comparability with the companion papers, the analysis uses the same 43 monthly levels from January 2020 through July 2023 and 42 complete returns. ARS and TRY per USD are OECD Main Economic Indicators monthly exchange rates distributed by FRED \cite{FREDARS,FREDTRY}. ETH/USD is the Coin Metrics community series preserved in the companion solvency data package \cite{CoinMetrics}. Figure~\ref{fig:data} plots the levels and depreciation distributions, and Table~\ref{tab:data} reports summary statistics.
+To preserve comparability with the companion papers, the analysis uses the same 43 monthly levels from January 2020 through July 2023 and 42 complete returns. ARS and TRY per USD are OECD Main Economic Indicators monthly exchange rates distributed by FRED (OECD, n.d.-a, n.d.-b). ETH/USD is the Coin Metrics community series preserved in the companion solvency data package \citep{CoinMetrics}. Figure~\ref{fig:data} plots the levels and depreciation distributions, and Table~\ref{tab:data} reports summary statistics.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{../figures/figure2_empirical_calibration.png}
-\caption{Empirical calibration panel. Exchange-rate levels are reported as local-currency units per USD; a positive monthly change is local-currency depreciation.}
+\includegraphics[width=\textwidth]{Fig2.png}
+\caption{Empirical calibration panel. Exchange-rate levels are local-currency units per USD, so a positive monthly change denotes local-currency depreciation. Source: authors' calculations from OECD/FRED FX series and the Coin Metrics ETH series using Python and Matplotlib.}
 \label{fig:data}
 \end{figure*}
 
 \begin{table*}[t]
 \centering
-\caption{Monthly return summary, 42 observations.}\label{tab:data}
+\caption{Monthly return summary. The table reports 42 complete joint observations used by the path generator; percentiles are empirical rather than model-implied.}\label{tab:data}
 \small
-\input{../tables/table1_data_summary.tex}
+\input{table1_data_summary.tex}
 \end{table*}
 
 The sample is intentionally inherited rather than extended opportunistically. This makes the fourth paper a controlled mechanism comparison on the same macro histories. It also limits external validity: results reflect a period containing the pandemic shock, crypto boom and drawdown, and substantial ARS and TRY depreciation, but not every capital-control or market-structure regime.
 
 \subsection{Empirical inputs, scenario inputs, and identification boundary}
 
-The design separates quantities inherited from data from quantities required to construct a counterfactual market. Observed monthly ARS/USD, TRY/USD, and ETH/USD returns determine the joint macro shock blocks. The six-hour arrival pattern, official--parallel gap process, attack timing, demand elasticity, DEX depth, arbitrage capacity, auction haircut, and controller coefficients are transparent scenario parameters. They are varied in dedicated sensitivities rather than represented as estimated high-frequency facts. Initial loan-book composition and policy bounds are held fixed across architectures so that a comparison changes the oracle and control mechanism, not the population of borrowers exposed to it.
+The design separates quantities inherited from data from quantities required to construct a counterfactual market. Observed monthly ARS/USD, TRY/USD, and ETH/USD returns determine the joint macro shock blocks. The six-hour arrival pattern, official--parallel gap process, source bias and staleness, demand elasticity, DEX depth, arbitrage capacity, auction haircut, and controller coefficients are transparent scenario parameters. They are varied in dedicated sensitivities rather than represented as estimated high-frequency facts. Initial loan-book composition and policy bounds are held fixed across architectures so that a comparison changes the oracle and control mechanism, not the population of borrowers exposed to it.
 
 Accordingly, the estimand is conditional on the scenario generator. The experiment identifies a within-model counterfactual difference between architectures under identical shocks; it does not identify the causal effect of deploying the controller in a live market. This boundary also prevents the 42 monthly returns from being presented as sufficient data for structural estimation of an eight-parameter control law.
 
 \subsection{Joint block sampling}
 
-For currency $j\in\{\mathrm{ARS},\mathrm{TRY}\}$, let $z_m^j=(d_m^j,r_m^{\mathrm{ETH}})$ contain monthly local-currency depreciation and the matched ETH return. We sample circular two-month blocks of the joint vector using the moving-block bootstrap \cite{Kunsch1989}. The main horizon is four months. The same sampled path and intramonth random numbers are used for every architecture, making comparisons paired rather than independent.
+Here $j\in\{\mathrm{ARS},\mathrm{TRY}\}$ indexes the currency, $m$ indexes a
+calendar month, $d_m^j$ denotes monthly local-currency depreciation and
+$r_m^{\mathrm{ETH}}$ denotes the matched ETH return.
+
+For currency $j\in\{\mathrm{ARS},\mathrm{TRY}\}$, let $z_m^j=(d_m^j,r_m^{\mathrm{ETH}})$ contain monthly local-currency depreciation and the matched ETH return. We sample circular two-month blocks of the joint vector using the moving-block bootstrap \citep{Kunsch1989}. The main horizon is four months. The same sampled path and intramonth random numbers are used for every architecture, making comparisons paired rather than independent.
 
 All 39 overlapping realised four-month windows are also replayed. These windows are not independent observations and are not used for conventional standard errors. They are an audit layer showing how the mechanisms behave when the ordering of observed returns is retained.
 
 \subsection{Six-hour bridge and jumps}
+
+Throughout the paper, $\log$ denotes the natural logarithm, $t$ indexes a
+six-hour interval and the superscript $C$ denotes ETH collateral.
 
 Oracle delay cannot be studied directly with monthly steps. Each sampled monthly log return is therefore disaggregated into 120 six-hour intervals. A centred Gaussian bridge supplies intramonth variation. When the monthly FX move is adverse, 60\% of its log decline is assigned to a random interval; the same rule applies to a negative ETH monthly return. A final mean correction guarantees
 
@@ -183,9 +357,34 @@ to machine precision. The bridge changes arrival time but not the bootstrapped m
 
 \section{Oracle, Lending, and Control Model}\label{sec:model}
 
+The model links three objects that are often separated: a price-estimation
+layer, a collateralised loan book and a bounded policy rule. At each six-hour
+step, official, DEX and reference observations are transformed into collateral
+and debt prices, a median estimate and a disagreement measure. The lending book
+then accrues interest, admits any feasible draw, and tests each tranche against
+the executed liquidation ratio. Newly issued local-currency tokens contribute
+to sell flow, so the credit decision changes the DEX basis that the controller
+will observe in the next step. Finally, the controller maps volatility, basis,
+disagreement and utilisation into targets for the borrowing rate, debt ceiling
+and liquidation ratio. A separate breaker can set new origination to zero while
+leaving interest and liquidation active. This ordering specifies which values
+are known when a decision is formed and when a queued decision becomes effective;
+it also prevents future or ex-post information from entering the control rule.
+The equations use $i$ for a loan tranche and
+$s\in\{O,D,R\}$ for the official, DEX and independent reference sources. A
+superscript $+$ denotes balances after interest and the current draw, a hat
+denotes an oracle estimate, and a star denotes a controller target rather than
+an executed value. For any scalar $x$,
+$[x]_+=\max\{x,0\}$ and
+$\clip_{[a,b]}(x)=\min\{b,\max\{a,x\}\}$. The indicator
+$\mathbf{1}\{A\}$ equals one when event $A$ occurs and zero otherwise. These
+definitions apply to all subsequent equations. The subsections follow the same
+causal order as the simulation: price domains, the lending book, market impact,
+liquidation, continuous controls and the breaker.
+
 \subsection{True prices and price domains}
 
-Let $p_t^{\lcu}$ be the executable USD value of one local-currency unit and $p_t^C$ the USD value of one unit of ETH collateral. The true collateral-to-debt price ratio is
+Let $p_t^{\lcu}$ be the executable USD price per unit of local currency and $p_t^C$ the USD price per unit of ETH collateral. The true collateral-to-debt price ratio is
 
 \begin{equation}
  R_t=\frac{p_t^C}{p_t^{\lcu}}.
@@ -218,25 +417,31 @@ The independent reference source has one-step latency and zero-mean log measurem
  \label{eq:disagreement}
 \end{equation}
 
-Medianization rejects one arbitrarily high or low source when the other two remain informative. It does not reject two stale sources or guarantee that the institutional official rate equals the executable rate. This is why freshness, disagreement, and DEX basis remain independent risk inputs.
+A component-wise median lies between the two unaffected values for each price leg. It can combine legs from different sources. Two stale or correlated sources can control the median, and disagreement can reflect a genuine settlement premium. Freshness, disagreement and DEX basis therefore enter the rule separately.
 
 \subsection{Lending book and borrowing demand}
 
 The initial book contains eight tranches. Initial debt equals 0.62 unit-ceiling units and tranche collateralisation ranges from 153\% to 270\%. Let $D_{i,t}$ be local-currency debt units and $K_{i,t}$ ETH collateral units. Interest accrues at annual rate $r_t$. Accepted draw value $x_t$ is divided across fixed tranche weights $w_i$ and converted at the oracle prices:
 
 \begin{align}
- D_{i,t+1}&=D_{i,t}\exp(r_t\Delta)+\frac{w_i x_t}{\widehat p_t^{\lcu}}, \\
- K_{i,t+1}&=K_{i,t}+\frac{w_i x_t c_{i,t}}{\widehat p_t^{C}},
+ D^+_{i,t}&=D_{i,t}\exp(r_t\Delta)+\frac{w_i x_t}{\widehat p_t^{\lcu}}, \\
+ K^+_{i,t}&=K_{i,t}+\frac{w_i x_t c_{i,t}}{\widehat p_t^{C}},
  \label{eq:book}
 \end{align}
 
 where $c_{i,t}$ is the greater of the tranche's opening ratio and the current liquidation ratio plus ten percentage points. Demand begins at 0.18\% of the initial ceiling per interval, increases with an abrupt currency decline, and falls exponentially as the rate rises. During a manipulation episode, opportunistic demand is proportional to attack magnitude. A robust oracle still requires correctly valued collateral for that demand; a manipulated single collateral quote admits too little true collateral.
 
-Accepted draw is the minimum of demand and the gap between current oracle debt value and the debt ceiling $C_t$. When the breaker is active, $x_t=0$.
+Accepted draw $x_t$ is measured in oracle USD, normalised by the initial
+ceiling. It is the lesser of demand and positive headroom relative to the
+executed ceiling, computed using the pre-accrual debt mark. Thus the draw rule
+limits incremental origination. Accrued interest, repricing or a lower ceiling can
+still leave the stock above the cap. Here $\Delta$ is one six-hour interval
+expressed as a fraction of a year, and the annualised rate is continuously
+compounded. When paused, $x_t=0$.
 
 \subsection{DEX basis and finite correction capacity}
 
-Borrowers are assumed to sell newly issued local-currency tokens. Background conversion flow also rises with abrupt depreciation and the official--parallel gap. Let $F_t$ be total true-value sell flow and let arbitrage capacity fall with the settlement gap, $A_t=0.0015\exp(-7g_t)$. The reduced-form discount evolves as
+Borrowers are assumed to sell newly issued local-currency tokens. Background conversion flow also rises with abrupt depreciation and the official--parallel gap. Let $F_t$ be sell flow valued at the simulated executable FX rate, in initial-ceiling units per step, and let arbitrage capacity fall with the settlement gap, $A_t=0.0015\exp(-7g_t)$. The reduced-form discount evolves as
 
 \begin{equation}
  b_{t+1}=\clip_{[0,0.45]}
@@ -248,26 +453,33 @@ The depth and impact coefficients are transparent stress parameters rather than 
 
 \subsection{Liquidation and bad debt}
 
-The observed collateralisation ratio is
+After interest and draws have been booked, the observed collateralisation ratio is
 
 \begin{equation}
- H_{i,t}=\frac{K_{i,t}\widehat p_t^C}{D_{i,t}\widehat p_t^{\lcu}}.
+ H_{i,t}=\frac{K^+_{i,t}\widehat p_t^C}{D^+_{i,t}\widehat p_t^{\lcu}}.
  \label{eq:health}
 \end{equation}
 
-A tranche is liquidated when $H_{i,t}<\lambda_t$, the current liquidation ratio. Settlement uses contemporaneous true prices and an auction haircut $h_t$ that rises with estimated volatility and the DEX discount. Bad debt is
+An active tranche is liquidated when $H_{i,t}<\lambda_t$, the current liquidation ratio. Settlement uses contemporaneous true prices and an auction haircut $h_t$ that rises with estimated volatility and the DEX discount. Bad debt is
 
 \begin{equation}
  L_{i,t}=\mathbf{1}\{H_{i,t}<\lambda_t\}
- \left[D_{i,t}p_t^{\lcu}-K_{i,t}p_t^C(1-h_t)\right]_+.
+ \left[D^+_{i,t}p_t^{\lcu}-K^+_{i,t}p_t^C(1-h_t)\right]_+.
  \label{eq:loss}
 \end{equation}
 
-A liquidation is labelled unnecessary if the true collateralisation ratio exceeds $\lambda_t+0.10$ at execution. This metric captures borrower cost from source mismatch; it is not an allegation that every such liquidation would be avoidable in a production system.
+A liquidation is labelled unnecessary if the true collateralisation ratio exceeds $\lambda_t+0.10$ at execution. The haircut is clipped to 4.5--35\% and depends on the current volatility proxy and the basis after the current sell flow. The post-draw balances carry forward unless liquidation closes the whole tranche, in which case both balances reset to zero. The unnecessary-liquidation label is an ex post diagnostic of disagreement between the oracle and simulated executable valuation.
 
 \subsection{Risk score and target parameters}
 
-Let $\widehat\sigma_t$ be an EWMA of six-hour log changes in the oracle collateral-to-debt ratio, $u_t$ oracle debt divided by the current ceiling, and $b_t$ and $\delta_t$ as above. The controller computes
+The controller uses the pre-accrual debt mark divided by the ceiling in force at
+the start of the step, $u_t$. Write $\widehat R_t=\widehat p_t^C/\widehat p_t^{\lcu}$.
+In the primary specification the six-hour volatility proxy is
+$\widehat\sigma_t=\sqrt{v_t}$, with $v_t=0.92v_{t-1}+0.08q_t^2$,
+$q_0=0$ and $q_t=\log(\widehat R_t/\widehat R_{t-1})$ thereafter. This proxy
+responds to market moves and to changes in the feed itself. The archived model
+uses the latent change in $R_t$. The volatility proxy also affects the liquidation
+haircut, even under fixed policy. The score is
 
 \begin{equation}
  s_t=\clip_{[0,1]}\left[
@@ -285,13 +497,47 @@ The parameter targets are monotone in risk:
  \label{eq:targets}
 \end{align}
 
-Actions are rate-limited per six-hour step: the rate can rise by at most five percentage points and fall by two; the ceiling can fall by 0.05 and rise by 0.02; and the liquidation ratio can rise by 0.035 and fall by 0.02. These bounds prevent an observation error from becoming an instantaneous discontinuity in every position. The delayed-DAO architecture places the same proposed actions in a 48-hour queue.
+The score is dimensionless and capped at one. A higher score raises the
+rate and the required collateral buffer while reducing the ceiling. Targets
+are computed from the observed state before the queue executes. The proposal
+limits per step are +0.05 and $-0.02$ for the annual rate, $-0.05$ and +0.02
+for the ceiling in initial-ceiling units, and +0.035 and $-0.02$ for the
+liquidation ratio. A proposal formed at $t$ is applied at $t+d$, before
+interest and lending, using the absolute values formed at $t$. Delayed
+actions are not re-clipped against the then-current policy. Target and proposal
+bounds therefore do not imply a bound on successive executed changes. Here bounded control refers to the admissible parameter domains and proposal-time increments. A queued proposal remains within those domains, but the simulation provides no execution-time slew-rate guarantee. Enforcing such a guarantee would define an additional policy whose effects would require separate evaluation.
 
 \subsection{Circuit breaker}
 
-The breaker triggers when $b_t>6.5\%$, $\delta_t>14\%$, or $\widehat\sigma_t>10\%$. It remains active for at least four intervals. A true-risk label used only for evaluation is present when the official gap exceeds 6\%, an attack is active, ETH falls more than 7\% in one interval, or the DEX discount exceeds 5\%. Because the controller never observes this evaluation label, reported true- and false-positive rates do not leak future information into actions.
+The breaker triggers when $b_t>0.065$, $\delta_t>0.14$, $\widehat\sigma_t>0.10$, or modelled feed age exceeds 36 hours. The archived multi-oracle model supplies an age of six hours, so the age trigger is inactive in that configuration. The extension supplies stressed source ages in the stale-feed cases. Each trigger resets the cooldown to four intervals, including the trigger step. On a trigger-free step the counter decreases by one to a floor of zero. The simulated DEX basis is supplied as an observed state. Its live estimation would require a timestamped executable FX reference. An ex post risk label is present when the official log gap exceeds 0.06, an attack is active, the ETH log return is below $-0.07$, or the DEX log basis exceeds 0.05. The label is used only for evaluation.
 
 \section{Experimental Design}\label{sec:experiments}
+
+The experimental design is organised to separate architecture effects from
+random-path effects and to distinguish primary comparisons from stress tests.
+Every architecture in a currency cell receives the same sampled monthly blocks,
+bridge innovations, jump locations, source disturbances and measurement noise.
+Consequently, an architecture contrast is computed path by path before it is
+averaged. This paired construction improves numerical precision and makes the
+estimand explicit: it is the difference between policies for the finite
+simulated population generated under common shocks, not an estimate of a live
+causal treatment effect. The main experiment evaluates 6,000 four-month paths
+per currency and reports lender loss, depeg incidence, accepted credit, oracle
+error, borrower liquidation cost and pause time separately. Mechanism-isolation
+exercises then alter one channel at a time: execution delay, target credit,
+source correlation or staleness, DEX depth, borrower rate elasticity and the
+calendar period of monthly returns. Earlier legacy runs are retained in the
+appendix rather than mixed with corrected results because their path ordering,
+latent-volatility input and execution convention differ. A second robustness
+layer varies the controller coefficients and initial states. Its reduced-state
+convergence screen is followed by a full economic cross-check, so dynamical
+regularity is not treated as proof of low bad debt or adequate credit. The
+topological analysis is likewise descriptive: it asks whether accepted local
+parameters form a connected sampled neighbourhood and whether apparent cycles
+exceed matched finite-sample structure. The subsections below formalise the
+paired estimand, define all reported outcomes, enumerate the robustness families,
+summarise the parameter-neighbourhood experiment and document the numerical and
+deployment boundaries.
 
 \subsection{Counterfactual estimand and paired simulation}
 
@@ -326,132 +572,28 @@ The main experiment uses 6,000 paired paths for each of two currencies and four 
  \label{eq:outcomes}
 \end{align}
 
-The oracle metric is mean absolute log-ratio error,
+The severe-depeg threshold is expressed in log basis. Under the price mapping in Equation~\ref{eq:dex-source}, $b_t=0.10$ corresponds to a price discount of $1-\exp(-0.10)\simeq 9.52\%$. The oracle metric is mean absolute log-ratio error,
 $E_{jap}=T^{-1}\sum_t|\log(\widehat R_t/R_t)|$, and the upper tail is summarised by the pathwise maximum and its cross-path 95th percentile. Credit $Q$ is cumulative accepted draw in initial-ceiling units. An unnecessary liquidation is defined in Section~\ref{sec:model}; rates, ceilings, liquidation ratios, utilisation, and breaker classification are retained as mechanism diagnostics rather than only final outcomes. Event outcomes are reported as cross-path proportions and continuous outcomes as cross-path means or stated quantiles.
 
 \subsection{Robustness and mechanism-isolation exercises}
 
-Five robustness families supplement the main experiment:
+The primary sensitivity runs vary execution timing, credit targets, source-failure overlays, DEX depth and borrower rate elasticity. Earlier and later monthly panels are replayed with the same frozen policy. The following archived families are retained separately:
 
 \begin{enumerate}
   \item \textbf{Historical replay:} 39 observed four-month return windows per currency and architecture.
   \item \textbf{Latency--basis grid:} official-feed delay of 0, 6, 12, 24, or 48 hours crossed with gap multipliers from 0 to 2.
   \item \textbf{Attack magnitude:} the collateral manipulation is scaled from zero to twice baseline for the static and full architectures.
-  \item \textbf{Governance delay:} adaptive actions execute after 0, 6, 12, 24, 48, or 72 hours without a breaker.
+  \item \textbf{Governance delay:} adaptive action queues use nominal delays of 0, 6, 12, 24, 48, or 72 hours without a breaker, plus the common one-step execution convention.
   \item \textbf{Controller ablation:} rate-only, ceiling-only, liquidation-only, all controls, and all controls plus breaker.
 \end{enumerate}
 
-Sensitivity experiments use 1,200 common paths per cell. Historical windows are deliberately treated as overlapping audit cases rather than independent observations. The attack exercise isolates source aggregation; the latency--basis grid separates timestamp delay from settlement-domain mismatch; the delay exercise holds the controller rule fixed while changing execution time; and the ablation holds data and thresholds fixed while enabling selected actuators. This one-channel-at-a-time structure supports mechanism attribution within the simulator, but it is not a substitute for parameter estimation or a live causal experiment.
+The archived simulation sensitivity cells use 1,200 common paths. Historical windows are deliberately treated as overlapping audit cases rather than independent observations. The attack exercise isolates source aggregation; the latency--basis grid separates timestamp delay from settlement-domain mismatch; the delay exercise holds the controller rule fixed while changing execution time; and the ablation holds data and thresholds fixed while enabling selected actuators. This one-channel-at-a-time structure supports mechanism attribution within the simulator, but it is not a substitute for parameter estimation or a live causal experiment.
 
-\subsection{Parameter-neighbourhood stability experiment}
-
-The fixed controller coefficients in Equations~\eqref{eq:risk-score}--\eqref{eq:targets}
-are collected in an eight-dimensional vector
-$\theta=(\beta,w_\sigma,w_b,w_\delta,w_u,g_r,g_C,g_\lambda)$.
-Here $\beta$ is the EWMA memory, the four $w$ coefficients weight observable
-risk signals, and the three $g$ coefficients control target sensitivity. The
-broad design box is reported in Table~\ref{tab:stability-parameters}. These are
-admissible engineering ranges, not confidence intervals.
-
-\begin{table*}[t]
-\centering
-\caption{Controller parameters used in the stability experiment.}
-\label{tab:stability-parameters}
-\small
-\begin{tabular}{llll}
-\toprule
-Parameter & Baseline & Broad interval & Function \\
-\midrule
-$\beta$ & 0.92 & $[0.80,0.98]$ & EWMA persistence \\
-$w_\sigma$ & 4.00 & $[2.50,5.50]$ & volatility contribution \\
-$w_b$ & 3.20 & $[2.00,4.50]$ & DEX-basis contribution \\
-$w_\delta$ & 1.80 & $[1.00,2.80]$ & oracle-disagreement contribution \\
-$w_u$ & 0.90 & $[0.40,1.40]$ & excess-utilisation contribution \\
-$g_r$ & 0.90 & $[0.50,1.30]$ & borrowing-rate response \\
-$g_C$ & 1.75 & $[0.80,2.80]$ & debt-ceiling response \\
-$g_\lambda$ & 0.70 & $[0.35,1.10]$ & liquidation-ratio response \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
-Latin-hypercube sampling is used because it stratifies every marginal range in
-a finite computer experiment \cite{McKay1979}. A deterministic 96-point broad
-pilot, including the published baseline, locates candidate robust configurations.
-The centre minimises the convergence score plus a small normalised-distance
-penalty from the published baseline. A second Latin hypercube samples exactly
-360 vectors in an axis-aligned local neighbourhood around that centre, clipped
-to the broad bounds. The procedure searches for a basin and then interrogates
-its neighbourhood; it does not claim that the selected centre is a globally
-optimal policy.
-
-For the reduced probe, the closed-loop state is
-
-\begin{equation}
- z_t=(r_t,C_t,\lambda_t,D_t,b_t,v_t),
- \qquad
- v_{t+1}=\beta v_t+(1-\beta)q_t^2,
- \label{eq:reduced-state}
-\end{equation}
-
-where $q_t=\Delta\log\widehat R_t$ and $\widehat\sigma_t=\sqrt{v_{t+1}}$.
-Debt demand falls with the rate and available ceiling, repayment reduces debt,
-accepted draws move the DEX basis, and the breaker can set new draws to zero.
-Each vector starts from nine perturbed initial states in calm, moderate, and
-crisis regimes, each evaluated with zero delay and with an eight-step (48-hour)
-control delay. For a case $c$, trajectories are normalised by state-specific
-domains. It is labelled converged only if it is finite and bounded and satisfies
-
-\begin{equation}
- m_c<0.002,\qquad h_c<0.030,\qquad
- d_c<0.040,\qquad d_c/d_{c,0}<0.50,
- \label{eq:convergence-criteria}
-\end{equation}
-
-where $m_c$ is mean tail step norm, $h_c$ mean tail range, $d_c$ terminal
-ensemble spread, and $d_{c,0}$ initial ensemble spread. A parameter vector is
-\emph{robustly convergent} when all six cases are bounded, at least five of six
-converge, and the worst terminal spread is below 0.055. The continuous stability
-score preserves movement, range, spread, contraction, non-convergence, and
-unboundedness penalties so that near-threshold configurations are not treated as
-identical.
-
-The reduced probe is followed by an economic cross-check: every local vector is
-run on 192 common ARS paths and 192 common TRY paths, each containing 480
-six-hour steps. The local stage therefore evaluates 138,240 full four-month
-protocol paths. Economic safety is not inferred from convergence; bad debt,
-depeg, credit, rate, ceiling, liquidation, oracle, and pause outcomes are
-recomputed in the full model.
-
-Finally, robust vectors are scaled to the unit cube using the local sampling
-bounds. For filtration radius $\varepsilon$, a Vietoris--Rips complex connects
-points whose distance is at most $\varepsilon$. Persistent homology records
-$\beta_0(\varepsilon)$, the number of connected components, and the birth and
-death radii of one-dimensional cycles \cite{Carlsson2009,Otter2017}. To avoid
-interpreting sparse eight-dimensional geometry as structure, the maximum
-$H_1$ persistence is compared with $B=30$ matched Latin-hypercube null clouds:
-
-\begin{equation}
- p_{H_1}=\frac{1+\sum_{b=1}^{B}
- \mathbf{1}\{M_b^{\mathrm{null}}\geq M^{\mathrm{obs}}\}}{B+1}.
- \label{eq:topology-null}
-\end{equation}
-
-This layer asks whether the sampled stable set is locally connected and whether
-an apparent hole exceeds finite-sampling structure. It cannot establish global
-connectedness or replace a Lyapunov or Lyapunov--Krasovskii proof. Figure~\ref{fig:stability-methodology}
-shows the complete input--calculation--output pipeline. Detailed numeric outputs
-remain separate from the 6,000-path main architecture comparison.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{../figures/stability_topology/figure6_methodology_pipeline.png}
-\caption{Methodology for the parameter-neighbourhood stability experiment.
-Controller coefficients, empirical market inputs, and deterministic experiment
-controls feed a parameterised adaptive controller. Each sampled vector is then
-evaluated through a reduced closed-loop convergence probe and the full economic
-simulator before convergence, economic, and topological outputs are reported.}
-\label{fig:stability-methodology}
-\end{figure*}
+\subsection{Parameter robustness}
+A separate experiment probes finite-horizon convergence under parameter and initial-state
+perturbations. It uses a reduced state model, followed by economic checks in the
+archived full simulator. Persistent homology describes the geometry of the selected
+sample. Appendix~\ref{app:stability} gives the design and convergence criteria.
 
 \subsection{Reproducibility, numerical checks, and deployment boundary}
 
@@ -472,111 +614,59 @@ testnet deployment, or production safety certification.
 
 \section{Results}\label{sec:results}
 
-\subsection{Main architecture comparison}
+The results are reported in the order of the four research questions and keep
+corrected primary evidence separate from archived diagnostics. The first
+comparison decomposes the change from the static composite benchmark into price
+aggregation, adaptive parameter changes, execution delay and the breaker. This
+decomposition matters because a median can improve measured price accuracy
+without improving solvency when lending terms remain fixed. The second set of
+comparisons matches cumulative mean credit before comparing loss, reducing the
+risk that lower bad debt is attributed solely to issuing less debt. The third
+set stresses source dependence and timing with one- and two-source distortions,
+observed Ethereum collateral-price inputs and imposed delays. Liquidity and
+borrower-response exercises then vary DEX depth and rate elasticity, while a
+later-period monthly replay tests whether the ranking depends on the original
+calendar window. Finally, the local parameter experiment reports finite-horizon
+convergence and sampled topology without presenting either as a global proof.
+Across these exercises, percentages are conditional simulation frequencies and
+reported intervals measure Monte Carlo variation under fixed model assumptions.
+They do not incorporate uncertainty about the FX premium, demand system, market
+impact or live implementation. This framing is necessary for interpreting the
+headline reductions: the controller changes both the amount and timing of
+exposure, the breaker chiefly affects peg pressure, and external market depth
+continues to limit protection even when the rule operates as specified. Appendix
+Sections~\ref{app:reconciliation}--\ref{app:archive} document reconciliation and
+legacy results; Appendix~\ref{app:stability} gives the complete convergence and
+topology design; Appendix~\ref{app:companion-records} records the research
+lineage.
+\input{journal_primary_results.tex}
+\input{journal_extensions.tex}
 
-Table~\ref{tab:main} and Figure~\ref{fig:main} report the main results. The static single-oracle benchmark creates bad debt in 15.4\% of ARS paths and 14.0\% of TRY paths. Moving to the median oracle plus a delayed parameter rule reduces those probabilities to 1.93\% and 2.08\%, showing that price aggregation alone removes much attack exposure even when policy is slow. Immediate adaptive control reduces them further to 0.32\% and 0.23\%. Adding the breaker yields 0.28\% and 0.20\%.
+\section{Deployment design implications}\label{sec:blueprint}
 
-\begin{table*}[t]
-\centering
-\caption{Main bootstrap results. Credit is cumulative accepted credit in initial-ceiling units; oracle MAE is mean absolute log-ratio error.}\label{tab:main}
-\small
-\input{../tables/table3_main_results.tex}
-\end{table*}
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{../figures/figure3_main_outcomes.png}
-\caption{Main counterfactual outcomes. Bars report the 6,000-path mean or event probability for each currency-architecture cell.}
-\label{fig:main}
-\end{figure*}
-
-Bad-debt prevention and peg support are not the same result. Every static and delayed-DAO path crosses the 10\% severe-depeg threshold. Immediate adaptive controls reduce the probability to 44.2\% for ARS and 55.9\% for TRY by pricing and limiting new issuance. The breaker reduces it to zero for ARS and 25.0\% for TRY. The remaining TRY events occur on paths where a large within-month FX move raises background conversion flow above correction capacity even after new protocol borrowing is stopped.
-
-The cost appears in the same table. Static cumulative credit is 0.706 initial-ceiling units for ARS and 0.692 for TRY. The full architecture supplies 0.203 and 0.218. The breaker is active for 28.0\% and 29.1\% of intervals. Mean annualised borrowing rates rise to 61.4\% and 64.3\%, while mean ceilings fall to 0.439 and 0.437. These are stress-policy outputs, not recommended user prices. They show that safety is obtained partly by withdrawing the protocol's balance sheet.
-
-\subsection{Oracle accuracy and liquidation quality}
-
-Mean oracle error falls from 4.20\% (ARS) and 4.71\% (TRY) under the static composite to about 1.01\% under each multi-source architecture. Table~\ref{tab:oracle} also reports the upper tail and liquidation outcomes. The P95 maximum error remains large---approximately 37\%---even for the median architecture because a discontinuous collateral move can leave two of three sources temporarily stale. Medianization is robust to one bad source, not to correlated latency.
-
-\begin{table*}[t]
-\centering
-\caption{Oracle, liquidation, and controller outcomes.}\label{tab:oracle}
-\small
-\setlength{\tabcolsep}{4pt}
-\input{../tables/table4_oracle_control.tex}
-\end{table*}
-
-Figure~\ref{fig:latency} shows why an official rate can be operationally conservative yet costly. Increasing the official--parallel gap raises unnecessary liquidations strongly; at twice the baseline gap, the pooled mean exceeds four events per path. Longer latency compounds the effect. Mean oracle error rises from approximately 0.1\% with no gap and no delay to 8.9\% at the largest gap and 48-hour delay. Bad-debt probability is less monotone in this grid because an official rate that values the local currency above its executable price increases the observed debt value and can cause earlier, conservative liquidation. The architecture must therefore evaluate both lender loss and borrower liquidation cost.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{../figures/figure4_latency_basis_heatmap.png}
-\caption{Pooled latency--basis sensitivity for the static architecture. The left panel reports unnecessary liquidation events per path; the right reports mean absolute oracle error.}
-\label{fig:latency}
-\end{figure*}
-
-\subsection{One-source manipulation}
-
-Figure~\ref{fig:attack} varies the four-step DEX collateral attack. With no attack, pooled static bad-debt probability is 14.4\%; at the baseline attack it is 16.0\%, and at twice baseline it is 20.4\%. P95 maximum oracle error rises from 24.7\% to 64.2\%. The full architecture's bad-debt probability remains 0.33\% and its corresponding error statistic is unchanged across attack scales because the manipulated source does not move the median. This result depends on source independence. If two feeds share a venue, data provider, bridge, or signer set, a nominal three-source median may have only one or two effective sources.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{../figures/figure5_attack_robustness.png}
-\caption{Attack-magnitude sensitivity pooled across currencies. The robust architecture rejects the single manipulated collateral source; the static benchmark admits opportunistic borrowing against that source.}
-\label{fig:attack}
-\end{figure*}
-
-\subsection{Governance delay}
-
-Delay removes the controller's advantage quickly (Figure~\ref{fig:delay} and Table~\ref{tab:delay}). With immediate execution and no breaker, severe-depeg probability in the sensitivity sample is 45.1\% for ARS and 55.8\% for TRY. At 12 hours these values rise to 57.6\% and 65.3\%. At 24 hours ARS reaches 100\% and TRY 88.0\%; at 48 hours both are 100\%. Bad-debt probability also rises monotonically after short delays, reaching 2.25\% and 2.75\% at 48 hours and 2.67\% and 3.50\% at 72 hours.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{../figures/figure6_governance_delay.png}
-\caption{Effect of parameter-execution delay on the adaptive multi-oracle architecture without a breaker.}
-\label{fig:delay}
-\end{figure*}
-
-\begin{table*}[t]
-\centering
-\caption{Governance-delay sensitivity.}\label{tab:delay}
-\small
-\input{../tables/table5_governance_delay.tex}
-\end{table*}
-
-The nonlinearity is important. A vote that is only one day late is not simply one day less optimal. If issuance continues while basis persistence and market impact operate, the controller begins from a worse state when it finally acts. This is a case for pre-authorised bounded actions and an emergency stop, not for removing human governance. Structural parameters, code upgrades, risk-score weights, source admission, and controller renewal remain governance decisions.
-
-\subsection{Controller ablation}
-
-Table~\ref{tab:ablation} identifies which instruments drive which outcome. A rate-only design retains the unit ceiling and leaves pooled bad-debt probability near 9\%; it reduces but does not eliminate severe depeg. A ceiling-only design reduces credit to about 0.118 but leaves bad-debt probability near 8\% because it does not raise collateral protection. A liquidation-only design makes bad debt rare but admits about 0.87 unit of new credit and produces a severe depeg in every path. All three continuous controls are needed for the combined objective. The breaker adds the hard bound on endogenous issuance during extreme states, reducing pooled severe-depeg probability from about 50.6\% to 11.6\%, at a pause share near 28.9\%.
-
-\begin{table*}[t]
-\centering
-\caption{Controller ablation, pooled equally across ARS and TRY.}\label{tab:ablation}
-\small
-\input{../tables/table6_ablation.tex}
-\end{table*}
-
-\subsection{Historical replay and representative path}
-
-The 39 realised windows support the qualitative ranking. Static bad-debt frequency is 15.4\% for ARS and 12.8\% for TRY. No multi-oracle architecture records a material bad-debt event in these small realised-window samples, although they are not independent trials. Static and delayed-DAO designs depeg in every realised window. The full architecture records zero severe ARS depegs and seven of 39 TRY depegs (17.9\%).
-
-Figure~\ref{fig:path} follows the most adverse joint ARS/ETH macro path placed deterministically at path zero. The static oracle carries a persistent negative ratio error, credit grows almost linearly, and the DEX discount settles near 25\%. The full architecture raises the rate and liquidation buffer, reduces the ceiling, and repeatedly pauses new draws. Its discount remains near the breaker boundary and cumulative credit is roughly one quarter of the static path. Temporary oracle-error spikes remain visible, reinforcing that medianization is not instantaneous truth.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{../figures/figure7_representative_crisis_path.png}
-\caption{Representative joint FX/collateral crisis path. Red shading indicates intervals in which the full architecture's breaker is active.}
-\label{fig:path}
-\end{figure*}
-
-\section{Implementation and Governance Blueprint}\label{sec:blueprint}
-
-The simulation suggests a separation of authority rather than fully autonomous governance.
+The simulation suggests a separation of authority rather than fully autonomous
+governance. A deployable system would place an auditable decision engine between
+independent price observations and a narrowly authorised set of lending actions.
+The engine could recommend or apply changes only inside hard parameter domains,
+while source admission, coefficient selection, mandate renewal and code upgrades
+would remain on the ordinary governance path. This division addresses the
+timing result without turning a stress-test rule into unrestricted discretion.
+It also requires operational safeguards that are absent from an off-chain
+simulation: timestamp validation, failure-domain analysis, event emission,
+execution-time bounds, role separation and a tested fallback when the source
+quorum is inadequate. The breaker must be asymmetric, blocking new exposure
+without preventing repayment or collateral addition, and restrictive emergency
+actions must not become a route for silently increasing risk. The following
+subsections translate the experimental mechanisms into three implementation
+requirements: a bounded on-chain mandate, source-aware oracle fallback and a
+human override with periodic renewal. They are design implications, not evidence
+that the present code has been audited or deployed.
 
 \subsection{On-chain bounded mandate}
 
-Governance can authorise a controller contract to move only three named parameters inside hard domains and per-interval limits. The source set, score coefficients, breaker thresholds, cooldown, and action bounds should be immutable for an epoch or change only through the ordinary delayed governance path. This converts automation from unlimited discretion into a narrow mandate.
+A deployment could restrict a controller contract to three parameters with hard domains and execution-time limits. The source set, score coefficients, breaker thresholds, cooldown, and action bounds should be immutable for an epoch or change only through the ordinary delayed governance path. This converts automation from unlimited discretion into a narrow mandate.
+
+The mandate also needs a deployment review. \citet{Soofiyan2025Hierarchical} discuss how vulnerabilities across Ethereum layers can interact and how immutability constrains mitigation. In this setting, pre-deployment security checks govern whether the controller is released, while the lending risk rule governs actions after deployment. Both checks matter when a controller is authorised to change lending parameters.
 
 Every update should emit the source values, timestamps, disagreement, risk score, old parameters, target parameters, applied bounded action, and trigger flags. Reproducing an action should require no private model state. A controller that cannot be independently replayed undermines the transparency advantage of DeFi.
 
@@ -584,239 +674,112 @@ Every update should emit the source values, timestamps, disagreement, risk score
 
 Source diversity should be measured by failure domain, not brand count. Two feeds derived from the same thin pool or off-chain vendor are not independent. The protocol should document venue, aggregation window, signer or reporter set, bridge dependence, quote currency, update trigger, heartbeat, and legal/settlement meaning for each source.
 
-Fallback should be state dependent. A stale source need not be replaced by the latest manipulable trade. The safe response may be to exclude the source from new borrowing, use a conservative price for exposure increases, retain a separate liquidation guard, and activate the breaker when the remaining quorum is insufficient. The exact rule must avoid allowing an attacker to force liquidations merely by making sources disagree.
+Fallback should be state dependent. A stale source need not be replaced by the latest manipulable trade. The safe response may be to exclude the source from new borrowing, use a conservative price for exposure increases, retain a separate liquidation guard, and activate the breaker when the remaining quorum is insufficient. A liquidation guard would require separate validation because source disagreement can occur during normal market moves.
 
 \subsection{Human override and renewal}
 
 An emergency role should be able to make the system more restrictive---pause new borrowing or lower an exposure cap---but not silently increase risk. Relaxation should follow ordinary governance. The controller mandate should expire unless renewed after evaluation against new market data, attack simulations, and realised false-positive rates. This creates accountability without requiring a token vote for each six-hour risk update.
 
-\section{Discussion}\label{sec:discussion}
+\section{Discussion and Conclusion}\label{sec:discussion}\label{sec:conclusion}
 
-\subsection{What the results establish}
+The evidence answers the research questions as parts of one coupled mechanism.
+For RQ1, a median limits the effect of an extreme quote from a single source. It can
+inherit common staleness or a common price shift, and the fixed-policy control
+shows that improved pricing accuracy does not automatically reduce insolvency.
+A conservative FX mark may accelerate liquidation while increasing unnecessary
+sales. On Ethereum, the observed collateral-feed cadence was finer than the
+decision grid. The imposed two-source lags illustrate common exposure, although
+the single-source comparison mechanically favours the estimator because the
+fresh exchange close also serves as the benchmark.
 
-Within the stated model, three claims are supported. First, a robust multi-source price layer materially reduces the effect of one-source collateral manipulation and average cross-domain error. Second, coordinating rate, ceiling, and liquidation controls is more effective than relying on any one parameter. Third, a hard pause on new draws can prevent protocol-originated issuance from amplifying a depeg when continuous controls respond too slowly.
+For RQ2, joint adaptation reduces new exposure and changes the collateral buffer before
+subsequent shocks. Lower simulated losses at matched cumulative mean credit
+suggest that total issuance alone does not explain the result. Rate, ceiling and
+collateral rules can still change which tranches receive credit, the quality of
+collateral and the timing of exposure. The local convergence probe found a
+search-selected neighbourhood with good finite-horizon behaviour. The baseline
+missed the prespecified criterion, and the topology of the sampled neighbourhood
+does not establish global stability of the delayed lending system.
 
-The paired-path design makes these architecture comparisons precise for the simulation. It does not identify causal effects in live market data. Event probabilities are conditional on the return resampling, bridge, demand, attack, depth, arbitrage, haircut, and controller assumptions.
+For RQ3, the marginal effect of the breaker appears most clearly in depeg risk. Stopping
+origination removes the protocol's contribution to sell flow, while existing
+holders can continue to seek hard currency. Market makers and redemption access
+determine how much of that flow can be absorbed. The market-depth and later-period
+exercises show that a currency ranking from the calibration window is unreliable
+as a general policy rule. Paused intervals and accepted credit capture distinct
+borrower costs. Reopening alone does not restore access if the ceiling still binds.
 
-\subsection{Why TRY risk remains}
+For RQ4, delay allows credit and market imbalance to accumulate while an action awaits
+execution. The queue also permits a decision made for an earlier state to become
+effective after conditions have changed. A narrow emergency mandate can shorten
+that exposure window. A deployable implementation would require independently
+observable inputs, monitoring of source failure domains, and enforceable checks
+on the action applied to the current state.
 
-The full architecture does not force a zero TRY severe-depeg rate. TRY monthly depreciation has a much larger observed upper tail than ARS in the common window (26.8\% versus 7.6\%). Assigning part of that move to a six-hour interval can create conversion flow beyond the modelled correction capacity before or independently of new borrowing. Once new draws are zero, the protocol has exhausted the control represented here.
+These conclusions remain bounded by the data and model. The common calibration
+panel contains 42 monthly returns. Six-hour innovations
+and jumps are synthetic, the executable FX premium is assumed, and the monthly
+replay windows overlap. Consequently, event rates cannot be used as operational forecasts of live FX losses or to set a production borrowing limit without new market calibration. The Ethereum diagnostic covers one retrospective stress
+window, an approximate USDC/USD conversion and an exchange reference that is also
+a median input. It does not identify time from an off-chain price move to an
+oracle update or validate the full local-currency market.
 
-This boundary links the third and fourth papers. Peg support requires liquidity, arbitrage capital, and settlement access; governance controls the protocol's contribution to flow but not the external balance sheet. A production design would therefore need explicit reserves, redemption capacity, market-maker commitments, or a different issuance promise. Adding those resources would change the economic model and should not be described as a software-only improvement.
+Demand responds to an assumed elasticity, collateral is grouped into tranches and
+liquidation closes a whole tranche at a stylised haircut. Market impact and
+arbitrage capacity are reduced-form and exclude order-book depth, congestion and
+liquidator competition. Intervals describe sampling variation under the specified
+simulation, including fixed demand multipliers in the matched-credit comparison.
+They leave model uncertainty and live-market effectiveness unresolved.
 
-\subsection{Borrower protection}
+The controller observes a simulated DEX basis relative to executable FX, whose
+live estimation would require independent data. Source-age overlays and correlated
+failures cover a limited set of conditions. The reduced probe covers a sampled
+parameter region and finite horizons. The study has no deployed smart-contract
+implementation and does not test execution-time rate guards, congestion or
+governance adversaries on chain. Gas costs, transaction ordering and confirmation delays could postpone an intended pause or liquidation. The measured protection therefore assumes that the specified off-chain decision becomes effective at the simulated step.
 
-The loss numbers alone would favour aggressive controls. Borrowers experience a different objective: high rates, reduced ceilings, more liquidations, and long pause time. The full architecture's approximately 28--29\% pause share is large. This is not a hidden implementation inconvenience; it is the measured price of the chosen breaker thresholds.
+Taken together, source aggregation reduces exposure to a single distorted quote,
+while joint source failure can prolong a pause and leave a large valuation error.
+The observable controller lowers material bad debt relative to fixed policy,
+including at approximately equal mean cumulative issuance. Its baseline
+coefficients do not meet the reduced probe's convergence criterion. The breaker
+chiefly improves peg support and closes new borrowing for roughly three in ten
+intervals, with liquidity limiting the protection it can provide. Longer execution
+delay raises depeg risk even with the observation rule held fixed. Taken together,
+the comparisons quantify how much simulated protection comes from changing policy
+and how much depends on the time, credit and market capacity available to execute it.
 
-A production policy should publish service-level objectives for maximum pause time, appeal or compensation processes for oracle-caused liquidation, and the conditions for reopening. The protocol should also distinguish existing positions from new exposure. Allowing repayment and collateral addition during a pause is the minimum asymmetric protection considered here.
+\section*{Statements and Declarations}
 
-\section{Limitations}\label{sec:limitations}
+\paragraph{Data availability.}
 
-The study has eight material limitations. First, the calibration window contains only 42 monthly joint returns and two currencies. Block sampling preserves short dependence but cannot create unobserved regimes. Second, six-hour paths are synthetic bridges constrained to observed monthly endpoints; intramonth volatility and jump timing are scenario assumptions. Third, the official--parallel gap is modelled rather than sourced from a harmonised historical series. Fourth, DEX basis uses a reduced-form depth and capacity equation, not a full order book, concentrated-liquidity AMM, or cross-venue network.
+Online Resource 1 is the replication package. It retains the original FRED/OECD snapshots and common monthly panel. The extension provides processed on-chain observations, query and checksum records, the later monthly panel, and derived experimental outputs. Raw exchange candles can be reacquired using the documented requests, subject to the provider terms. The acquisition procedure and source terms are documented in \texttt{documentation/SOURCES.md}.
 
-Fifth, borrower demand is elastic and opportunistic by construction; it is not estimated from a live local-currency protocol. Sixth, liquidation occurs mechanically at an endogenous haircut without gas congestion, liquidator competition, MEV, or chain reorganisation. Seventh, source failures are simplified to one manipulated DEX collateral feed; correlated reporter, bridge, governance, and stablecoin-reserve failures could defeat the median. Eighth, the controller weights and thresholds are transparent engineering choices, not optimal-control estimates or formally verified safety bounds.
+\paragraph{Code availability.}
 
-The model also excludes legal restrictions, sanctions, capital-control enforcement, banking cut-off times, reserve custody, smart-contract bugs, governance-token concentration, voter participation, and attacks on the controller itself. These omissions prevent interpreting the results as a deployment approval. The correct next empirical step is to calibrate source-specific latency and basis dynamics from timestamped official, exchange, and DEX data and evaluate the controller in a shadow mode before any on-chain authority is granted.
+The original project repository is \url{https://github.com/nikorokni/local-currency-defi-adaptive-governance}.
+The exact code, supporting inputs, path-level results and verification scripts used
+for the corrected results are supplied in Online Resource 1 (\texttt{ESM\_1.zip}).
+The archive contains \texttt{FILES.sha256} and
+\texttt{documentation/REPRODUCTION.md}. Its submission fingerprint is recorded
+in Online Resource 2 (\texttt{ESM\_2.txt}), allowing readers to distinguish this
+snapshot from later repository changes. Archived and corrected run directories
+and their reproduction discrepancies are documented within that snapshot.
 
-\section{Conclusion}\label{sec:conclusion}
+\paragraph{Author contributions.}
 
-A local-currency DeFi lending protocol cannot treat governance, oracles, and market liquidity as separate layers. The price used to admit debt changes the collateral users must post; debt issuance changes DEX flow; the DEX basis changes protocol risk; and a delayed governance response acts on a state partly created during its own delay.
+Niko Rokni Lamouki: Conceptualisation, Methodology, Software, Formal analysis, Data curation, Visualisation, Writing---original draft, Writing---review and editing, Project administration. Salma Soofiyan: Validation, Investigation, Writing---review and editing.
 
-The proposed architecture combines three price domains, a disagreement-aware risk state, bounded controls for the borrowing rate, debt ceiling, and liquidation ratio, and an asymmetric circuit breaker. In the reproducible counterfactual, it reduces bad-debt probability from roughly 14--15\% to approximately 0.2--0.3\%. It eliminates severe ARS depegs in the main experiment and reduces, but does not eliminate, TRY depegs. The improvement consumes credit availability and pauses new borrowing in nearly three of every ten intervals.
+\paragraph{AI assistance.} ChatGPT (OpenAI Codex) assisted with restructuring and editing the manuscript and preparing the submission files.
 
-The central design conclusion is therefore not ``automate governance.'' It is more specific: pre-authorise narrow, monotone, rate-limited defensive actions; aggregate genuinely independent price sources; treat freshness and economic disagreement as separate risks; preserve deleveraging during emergencies; and disclose the credit cost of safety. Human governance should define and renew that mandate. Market makers and settlement capacity must support it. No controller can substitute for both.
-
-\section*{Data Availability}
-
-The replication package contains the original FRED/OECD ARS and TRY CSV snapshots, the common processed monthly FX/crypto panel, SHA-256 checksums, and every generated result file. The Coin Metrics ETH series is included in the processed panel inherited from the companion solvency repository. No proprietary dataset, private wallet, or paid API is required. Source identifiers, URLs, transformations, and licensing notes are recorded in \texttt{documentation/SOURCES.md}.
-
-\section*{Code Availability}
-
-Python code constructs the joint block samples, exact monthly bridges, oracle feeds, lending book, adaptive controller, circuit breaker, robustness exercises, figures, LaTeX tables, and validation anchors. A pinned requirements file, deterministic seed, unit tests, and \texttt{run\_all.sh} reproduce the complete paper with one command. The repository is available at \url{https://github.com/nikorokni/local-currency-defi-adaptive-governance}.
-
-\section*{Author Contributions}
-
-Niko Rokni Lamouki: Conceptualization, Methodology, Software, Formal analysis, Data curation, Visualization, Writing---original draft, Writing---review and editing, Project administration. Salma Soofiyan: Validation, Investigation, Writing---review and editing.
-
-\section*{Declarations}
-
-\textbf{Funding.} No external funding was reported for this study.\\
+\textbf{Funding.} The authors report no external funding for this study.\\
 \textbf{Competing interests.} The authors declare no competing interests.\\
 \textbf{Ethics approval.} Not applicable; the study uses public aggregate market data and simulation.\\
 \textbf{Consent to participate.} Not applicable.\\
 \textbf{Consent for publication.} Not applicable.
 
-\begin{thebibliography}{99}
+\input{references.tex}
 
-\bibitem{RokniLamouki2026Debt}
-Rokni Lamouki N, Soofiyan S.
-Inflation-driven debt erosion in local-currency DeFi lending: Counterfactual evidence from MakerDAO ETH-A borrowing activity.
-Working paper and replication package. 2026.
-Available from: \url{https://github.com/nikorokni/inflation-driven-debt-erosion-defi}.
-
-\bibitem{RokniLamouki2026Solvency}
-Rokni Lamouki N, Soofiyan S.
-From debt erosion to protocol solvency: Path-dependent stress testing of local-currency DeFi lending under joint FX and crypto-collateral shocks.
-Working paper and replication package. 2026.
-Available from: \url{https://github.com/nikorokni/local-currency-defi-solvency-stress-test}.
-
-\bibitem{RokniLamouki2026Peg}
-Rokni Lamouki N, Soofiyan S.
-From debt erosion to peg stability: Liquidity provision, arbitrage bottlenecks, and secondary market dynamics for local-currency DeFi stablecoins.
-Working paper and replication package. 2026.
-Available from: \url{https://github.com/nikorokni/local-currency-defi-peg-stability}.
-
-\bibitem{Eskandari2021}
-Eskandari S, Salehi M, Gu WC, Clark J.
-SoK: Oracles from the ground truth to market manipulation.
-arXiv:2106.00667. 2021.
-doi:10.48550/arXiv.2106.00667.
-
-\bibitem{Qin2021}
-Qin K, Zhou L, Livshits B, Gervais A.
-Attacking the DeFi ecosystem with flash loans for fun and profit.
-In: \textit{Financial Cryptography and Data Security}. 2021. pp. 3--32.
-doi:10.1007/978-3-662-64322-8\_1.
-
-\bibitem{QinLiquidations2021}
-Qin K, Zhou L, Gamito P, Jovanovic P, Gervais A.
-An empirical study of DeFi liquidations: Incentives, risks, and instabilities.
-In: \textit{Proceedings of the 21st ACM Internet Measurement Conference}. 2021. pp. 336--350.
-doi:10.1145/3487552.3487811.
-
-\bibitem{Bai2025}
-Bai D, Cao J, Cao Y, Wen L.
-Ormer: A manipulation-resistant and gas-efficient blockchain pricing oracle for DeFi.
-arXiv:2410.07893. 2025.
-doi:10.48550/arXiv.2410.07893.
-
-\bibitem{Sadeghi2026}
-Sadeghi A, Feinstein Z.
-Liquidation dynamics in DeFi and the role of transaction fees.
-arXiv:2602.12104. 2026.
-doi:10.48550/arXiv.2602.12104.
-
-\bibitem{ChainlinkFeeds}
-Chainlink.
-Data Feeds documentation: update triggers, timestamps, and risk mitigation.
-2026. Available from: \url{https://docs.chain.link/data-feeds}. Accessed 10 August 2026.
-
-\bibitem{AaveReserve}
-Aave.
-Reserve concepts: caps and borrowing configuration.
-2026. Available from: \url{https://aave.com/docs/aave-v3/concepts/reserve}. Accessed 10 August 2026.
-
-\bibitem{AaveRisk}
-Aave.
-Protocol risks and risk parameters.
-2026. Available from: \url{https://aave.com/docs/resources/risks}. Accessed 10 August 2026.
-
-\bibitem{MakerVote2024}
-MakerDAO.
-Stability Scope parameter changes, LITE-PSM-USDC-A setup, and WBTC parameter changes: Executive vote, 4 October 2024.
-Available from: \href{https://vote.makerdao.com/executive/template-executive-vote-stability-scope-parameter-changes-lite-psm-usdc-a-phase-3-final-setup-aave-lido-market-spark-usds-ddm-activation-wbtc-legacy-vaults-parameter-changes-october-4-2024}{Maker/Sky governance portal}. Accessed 10 August 2026.
-
-\bibitem{Xu2025}
-Xu J, Feng Y, Perez D, Livshits B.
-Auto.gov: Learning-based governance for decentralized finance (DeFi).
-arXiv:2302.09551, version 3. 2025.
-doi:10.48550/arXiv.2302.09551.
-
-\bibitem{Bastankhah2024}
-Bastankhah M, Nadkarni V, Jin C, Kulkarni S, Viswanath P.
-Thinking fast and slow: Data-driven adaptive DeFi borrow-lending protocol.
-In: \textit{6th Conference on Advances in Financial Technologies}. 2024;27:1--23.
-doi:10.4230/LIPIcs.AFT.2024.27.
-
-\bibitem{Chiu2023}
-Chiu J, Ozdenoren E, Yuan K, Zhang S.
-On the fragility of DeFi lending.
-Bank of Canada Staff Working Paper 2023-14. 2023.
-doi:10.34989/swp-2023-14.
-
-\bibitem{Chaudhary2023}
-Chaudhary A, Kozhan R, Viswanath-Natraj G.
-Interest rate rules in decentralized finance: Evidence from Compound.
-\textit{OpenAccess Series in Informatics}. 2023;110:5:1--5:6.
-doi:10.4230/OASIcs.Tokenomics.2022.5.
-
-\bibitem{Gudgeon2020}
-Gudgeon L, Werner SM, Perez D, Knottenbelt WJ.
-DeFi protocols for loanable funds: Interest rates, liquidity and market efficiency.
-In: \textit{Proceedings of the 2nd ACM Conference on Advances in Financial Technologies}. 2020. pp. 92--112.
-doi:10.1145/3419614.3423254.
-
-\bibitem{Werner2022}
-Werner SM, Perez D, Gudgeon L, Klages-Mundt A, Harz D, Knottenbelt WJ.
-SoK: Decentralized finance (DeFi).
-In: \textit{Proceedings of the 4th ACM Conference on Advances in Financial Technologies}. 2022. pp. 30--46.
-doi:10.1145/3558535.3559780.
-
-\bibitem{Lyons2023}
-Lyons RK, Viswanath-Natraj G.
-What keeps stablecoins stable?
-\textit{Journal of International Money and Finance}. 2023;131:102777.
-doi:10.1016/j.jimonfin.2022.102777.
-
-\bibitem{Ma2023}
-Ma Y, Zeng Y, Zhang A.
-Stablecoin runs and the centralization of arbitrage.
-Working paper. 2023.
-Available from: \url{https://www.ecb.europa.eu/press/conferences/shared/pdf/20231109_money_markets/Ma_paper.en.pdf}.
-
-\bibitem{Auer2023}
-Auer R, Cornelli G, Frost J.
-Cryptocurrencies and stablecoins in emerging markets and developing economies.
-\textit{BIS Papers}. 2023;130.
-Available from: \url{https://www.bis.org/publ/bppdf/bispap130.htm}.
-
-\bibitem{Aldasoro2026}
-Aldasoro I, Beltran D, Grinberg F.
-Stablecoin flows and spillovers to FX markets.
-BIS Working Papers No. 1340. 2026.
-Available from: \url{https://www.bis.org/publ/work1340.htm}.
-
-\bibitem{FREDARS}
-OECD, Federal Reserve Bank of St. Louis.
-Currency conversions: US dollar exchange rate, average of daily rates, national currency per USD for Argentina [ARGCCUSMA02STM].
-\textit{FRED}. 2026.
-Available from: \url{https://fred.stlouisfed.org/series/ARGCCUSMA02STM}. Accessed 8 August 2026.
-
-\bibitem{FREDTRY}
-OECD, Federal Reserve Bank of St. Louis.
-Currency conversions: US dollar exchange rate, average of daily rates, national currency per USD for T\"urkiye [CCUSMA02TRM618N].
-\textit{FRED}. 2026.
-Available from: \url{https://fred.stlouisfed.org/series/CCUSMA02TRM618N}. Accessed 8 August 2026.
-
-\bibitem{CoinMetrics}
-Coin Metrics.
-Community network data: ETH reference rates.
-2026. Available from: \url{https://docs.coinmetrics.io/network-data/network-data-overview}. Accessed 8 August 2026.
-
-\bibitem{Kunsch1989}
-K\"unsch HR.
-The jackknife and the bootstrap for general stationary observations.
-\textit{The Annals of Statistics}. 1989;17(3):1217--1241.
-doi:10.1214/aos/1176347265.
-
-\bibitem{McKay1979}
-McKay MD, Beckman RJ, Conover WJ.
-Comparison of three methods for selecting values of input variables in the analysis of output from a computer code.
-\textit{Technometrics}. 1979;21(2):239--245.
-doi:10.1080/00401706.1979.10489755.
-
-\bibitem{Carlsson2009}
-Carlsson G.
-Topology and data.
-\textit{Bulletin of the American Mathematical Society}. 2009;46(2):255--308.
-doi:10.1090/S0273-0979-09-01249-X.
-
-\bibitem{Otter2017}
-Otter N, Porter MA, Tillmann U, Grindrod P, Harrington HA.
-A roadmap for the computation of persistent homology.
-\textit{EPJ Data Science}. 2017;6:17.
-doi:10.1140/epjds/s13688-017-0109-5.
-
-\end{thebibliography}
+\input{journal_supplement.tex}
 
 \end{document}

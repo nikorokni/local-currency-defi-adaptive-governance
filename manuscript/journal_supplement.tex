@@ -1,0 +1,266 @@
+\clearpage
+\section*{Appendix}
+\addcontentsline{toc}{section}{Appendix}
+\appendix
+\section{Reconciliation of archived and corrected runs}\label{app:reconciliation}
+The archived path generator ranked bootstrap draws by joint FX and ETH stress using an unstable sort. Tied scores could receive different positions, and therefore different six-hour shocks, because the bridge and attack random streams are assigned by position. Switching NumPy CPU dispatch on the same machine changed the SHA-256 hashes of the ordered macro paths for both currencies. The canonical run ranks draws by an accurately summed stress score and breaks exact ties by the original bootstrap draw index. The original inputs, bootstrap seed and bridge seed are retained. The new ordered monthly paths are archived. Across the two tested CPU dispatch settings, both canonical path hashes and baseline event counts agreed, and the continuous summaries agreed within the reported numerical tolerance. This establishes a reproducible reference for the new experiment. The ordering of the archived full path set was not recorded and its historical event counts remain as published.
+
+The full design recorded 21, 14, 11 and 6 bad-debt events for ARS under the canonical legacy, observable-only, timing-only and jointly corrected variants respectively. The TRY counts were 11, 10, 6 and 3. The corresponding legacy-to-corrected pause shares were 27.97\% to 29.64\% in ARS and 29.15\% to 30.25\% in TRY. 
+
+\paragraph{Archive reconciliation.} The original main tables and figures retain the archived release results. An initial Windows rerun produced 919 instead of 924 static ARS bad-debt events out of 6,000 despite matching calibration input hashes. Section~\ref{sec:controller-reproduction} documents the ordering defect and the separately identified canonical baseline. The replication package stores the original and corrected economic sensitivity, temporal replay, oracle security and matched-credit outputs separately.
+
+\section{Archived experiments}\label{app:archive}
+The following comparisons retain the original market ordering, latent volatility
+and extra execution step. They support historical interpretation of individual
+mechanisms. Their path-level outcomes cannot be paired with the canonical runs
+because the bridge, attack and measurement random streams are indexed by path position.
+All delay labels in the archived graphics and tables are nominal. Add six hours to
+obtain execution time for an adaptive proposal.
+\subsection{Main architecture comparison}
+
+Table~\ref{tab:main} and Figure~\ref{fig:main} report the archived main results. The static composite benchmark creates bad debt in 15.4\% of ARS paths and 14.0\% of TRY paths. The combination of median aggregation and delayed adaptive control reduces the frequencies to 1.93\% and 2.08\%. The low-delay adaptive controller reduces them further to 0.32\% and 0.23\%. Adding the breaker yields 0.28\% and 0.20\%. Section~\ref{sec:controller-reproduction} separates aggregation from adaptation using a fixed-policy median-oracle benchmark and reports a baseline reproduction discrepancy.
+
+\begin{table*}[htbp]
+\centering
+\caption{Archived. Main bootstrap results. Credit is cumulative accepted credit in initial-ceiling units; oracle MAE is mean absolute log-ratio error.}\label{tab:main}
+\small
+\journalfit{\input{table3_main_results.tex}}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{Fig6.png}
+\caption{Archived main outcomes. Bars report the 6,000-path mean or event probability for each currency--architecture cell. Source: authors' simulations using Python and Matplotlib.}
+\label{fig:main}
+\end{figure*}
+
+Bad-debt prevention and peg support are distinct outcomes. Every static and delayed-DAO path crosses the 0.10 log-basis threshold. Low-delay adaptive controls reduce the simulated event probability to 44.2\% for ARS and 55.9\% for TRY by pricing and limiting new issuance. The breaker reduces it to zero for ARS and 25.0\% for TRY. The remaining TRY events occur on paths where a large within-month FX move raises background conversion flow above correction capacity even after new protocol borrowing is stopped.
+
+The cost appears in the same table. Static cumulative credit is 0.706 initial-ceiling units for ARS and 0.692 for TRY. The full architecture supplies 0.203 and 0.218. The breaker is active for 28.0\% and 29.1\% of intervals. Mean annualised borrowing rates rise to 61.4\% and 64.3\%, while mean ceilings fall to 0.439 and 0.437. These are stress-policy outputs, not recommended user prices. They show that safety is obtained partly by withdrawing the protocol's balance sheet.
+
+\subsection{Oracle accuracy and liquidation quality}
+
+Mean oracle error falls from 4.20\% (ARS) and 4.71\% (TRY) under the static composite to about 1.01\% under each multi-source architecture. Table~\ref{tab:oracle} also reports the upper tail and liquidation outcomes. The P95 maximum error remains large---approximately 37\%---even for the median architecture because a discontinuous collateral move can leave two of three sources temporarily stale. Medianization is robust to one bad source, not to correlated latency.
+
+\begin{table*}[htbp]
+\centering
+\caption{Archived oracle and controller outcomes. P95 max error is the cross-path 95th percentile of each path's largest absolute log-ratio error; liquidation columns are mean counts per path.}\label{tab:oracle}
+\small
+\setlength{\tabcolsep}{4pt}
+\journalfit{\input{table4_oracle_control.tex}}
+\end{table*}
+
+Figure~\ref{fig:latency} shows why an official rate can be operationally conservative yet costly. Increasing the official--parallel gap raises unnecessary liquidations strongly; at twice the baseline gap, the pooled mean exceeds four events per path. Longer latency compounds the effect. Mean oracle error rises from approximately 0.1\% with no gap and no delay to 8.9\% at the largest gap and 48-hour delay. Bad-debt probability is less monotone in this grid because an official rate that values the local currency above its executable price increases the observed debt value and can cause earlier, conservative liquidation. The architecture must therefore evaluate both lender loss and borrower liquidation cost.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{Fig7.png}
+\caption{Archived latency--basis sensitivity for the static architecture. The left panel reports unnecessary liquidation events per path; the right reports mean absolute oracle error. Source: authors' simulations using Python and Matplotlib.}
+\label{fig:latency}
+\end{figure*}
+
+\subsection{One-source manipulation}
+
+Figure~\ref{fig:attack} varies the four-step DEX collateral attack. With no attack, pooled static bad-debt probability is 14.4\%; at the baseline attack it is 16.0\%, and at twice baseline it is 20.4\%. P95 maximum oracle error rises from 24.7\% to 64.2\%. The full architecture's bad-debt probability remains 0.33\% and its corresponding error statistic is unchanged across attack scales because the manipulated source does not move the median. This result depends on source independence. If two feeds share a venue, data provider, bridge, or signer set, a nominal three-source median may have only one or two effective sources.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{Fig8.png}
+\caption{Archived attack-magnitude sensitivity pooled across currencies. The robust architecture rejects the single manipulated collateral source; the static benchmark admits opportunistic borrowing against that source. Source: authors' simulations using Python and Matplotlib.}
+\label{fig:attack}
+\end{figure*}
+
+\subsection{Governance delay}
+
+Delay removes the controller's advantage quickly (Figure~\ref{fig:delay} and Table~\ref{tab:delay}). With a nominal zero-hour delay (six hours to execution) and no breaker, severe-depeg probability in the sensitivity sample is 45.1\% for ARS and 55.8\% for TRY. At a nominal 12 hours (18 hours to execution) these values rise to 57.6\% and 65.3\%. At a nominal 24 hours ARS reaches 100\% and TRY 88.0\%; at 48 hours both are 100\%. Bad-debt probability also rises monotonically after short delays, reaching 2.25\% and 2.75\% at 48 hours and 2.67\% and 3.50\% at 72 hours.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{Fig9.png}
+\caption{Archived execution-delay sensitivity for the adaptive multi-oracle architecture without a breaker. Delay labels are nominal and the archived convention adds one six-hour step. Source: authors' simulations using Python and Matplotlib.}
+\label{fig:delay}
+\end{figure*}
+
+\begin{table*}[htbp]
+\centering
+\caption{Archived governance-delay sensitivity. Bad debt and depeg are path-level event frequencies; mean credit is cumulative accepted issuance in initial-ceiling units.}\label{tab:delay}
+\small
+\journalfit{\input{table5_governance_delay.tex}}
+\end{table*}
+
+The nonlinearity is important. A vote that is only one day late is not simply one day less optimal. If issuance continues while basis persistence and market impact operate, the controller begins from a worse state when it finally acts. This is a case for pre-authorised bounded actions and an emergency stop, not for removing human governance. Structural parameters, code upgrades, risk-score weights, source admission, and controller renewal remain governance decisions.
+
+\subsection{Controller ablation}
+
+Table~\ref{tab:ablation} identifies which instruments drive which outcome. A rate-only design retains the unit ceiling and leaves pooled bad-debt probability near 9\%; it reduces but does not eliminate severe depeg. A ceiling-only design reduces credit to about 0.118 but leaves bad-debt probability near 8\% because it does not raise collateral protection. A liquidation-only design makes bad debt rare but admits about 0.87 unit of new credit and produces a severe depeg in every path. The combined policy performed better across these outcomes than any tested single actuator. The breaker adds the hard bound on endogenous issuance during extreme states, reducing pooled severe-depeg probability from about 50.6\% to 11.6\%, at a pause share near 28.9\%.
+
+\begin{table*}[htbp]
+\centering
+\caption{Archived controller ablation. Results pool ARS and TRY with equal currency weight and isolate the rate, ceiling, liquidation-ratio and breaker actuators.}\label{tab:ablation}
+\small
+\journalfit{\input{table6_ablation.tex}}
+\end{table*}
+
+\subsection{Historical replay and representative path}
+
+The 39 realised windows support the qualitative ranking. Static bad-debt frequency is 15.4\% for ARS and 12.8\% for TRY. No multi-oracle architecture records a material bad-debt event in these small realised-window samples, although they are not independent trials. Static and delayed-DAO designs depeg in every realised window. The full architecture records zero severe ARS depegs and seven of 39 TRY depegs (17.9\%).
+
+Figure~\ref{fig:path} follows the most adverse joint ARS/ETH macro path placed deterministically at path zero. The static oracle carries a persistent negative ratio error, credit grows almost linearly, and the DEX discount settles near 25\%. The full architecture raises the rate and liquidation buffer, reduces the ceiling, and repeatedly pauses new draws. Its discount remains near the breaker boundary and cumulative credit is roughly one quarter of the static path. Temporary oracle-error spikes remain visible, reinforcing that medianization is not instantaneous truth.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{Fig10.png}
+\caption{Archived representative joint FX/collateral crisis path. Red shading identifies intervals in which the full architecture's breaker is active. Source: authors' simulations using Python and Matplotlib.}
+\label{fig:path}
+\end{figure*}
+
+\paragraph{Oracle security and recovery, legacy run.} Each of 2,000 common four-month paths per currency was evaluated under the four original architectures and a fixed-parameter median-oracle control. For the overlay experiment the original single-source attack bias and its opportunistic demand increment were switched off. Prescribed overlays targeted DEX alone, DEX and reference ETH quotes together, or the freshness of DEX and reference observations. The DEX-only overlays used two steps at 0.20 log units and eight steps at 0.40 log units. The correlated case applied the latter shift to both sources at the same times. Attack start was independent of market innovations. A separate case delayed the reference through the largest interior ETH decline of each path. Stale DEX observations retain the contemporaneous modelled FX discount on lagged FX levels, a scenario convention. Recovery is measured to the first step with the breaker open after the overlay ends, with end-of-horizon censoring. Reopening need not imply that new draws are admitted by the ceiling.
+
+Under the full controller, shifting two sources raised mean absolute log-ratio error from 1.03 to 1.65 log percentage points in each currency relative to the equally long DEX-only shift. This comparison leaves the common shock paths and targeted time interval fixed. Under simultaneous staleness, the breaker was closed for 29.1\% of ARS intervals and 30.1\% of TRY intervals. Average observed post-overlay closed time, capped at the horizon for censored paths, was 21.8 and 87.8 hours respectively. These durations include the continuing market-driven pause process. The companion results report event counts, realised credit, unnecessary liquidations, longest pause episodes and paired bootstrap intervals conditional on the simulated scenario generator.
+
+\paragraph{Credit-matched comparisons, legacy run.} We tuned a multiplier on ordinary demand separately by architecture and currency on 1,000 calibration paths to target 0.10, 0.15 and 0.20 units of cumulative credit. Candidate multipliers were evaluated by bounded bisection and the closest sampled mean was selected. We froze each multiplier for 2,000 common evaluation paths per currency. All cell means fell within 0.01 units of their targets. The paired differences use 1,000 resamples of complete market-path pairs. The intervals quantify Monte Carlo precision conditional on fixed fitted multipliers, without accounting for parameter or market-model uncertainty.
+
+At the 0.15 target, material bad debt occurred in 3.00\% and 2.60\% of static single-oracle paths for ARS and TRY. With the full controller, the corresponding frequencies were 0.40\% and 0.10\%. The paired changes were $-2.60$ percentage points (95\% interval $[-3.35,-1.90]$) and $-2.50$ points ($[-3.15,-1.85]$). Static median-oracle designs at the same target improved oracle error while recording more bad-debt events than the static composite. Matching cumulative mean credit leaves the timing and quality of exposure free to vary. The archived frontier remains available in the replication package.
+
+
+\clearpage
+\section{Parameter-neighbourhood experiment}\label{app:stability}
+The reduced convergence probe and the economic cross-check were separate experiments.
+The latter retains the archived full simulator, including its latent volatility
+and execution convention. The baseline policy in the main corrected comparison was
+held fixed and does not use the search-selected coefficient vector.
+\subsection{Parameter-neighbourhood stability experiment}
+
+The fixed controller coefficients in Equations~\eqref{eq:risk-score}--\eqref{eq:targets}
+are collected in an eight-dimensional vector
+$\theta=(\beta,w_\sigma,w_b,w_\delta,w_u,g_r,g_C,g_\lambda)$.
+Here $\beta$ is the EWMA memory, the four $w$ coefficients weight observable
+risk signals, and the three $g$ coefficients control target sensitivity. The
+broad design box is reported in Table~\ref{tab:stability-parameters}. These are
+admissible engineering ranges, not confidence intervals.
+
+\begin{table*}[htbp]
+\centering
+\caption{Stability-experiment controller parameters. Baselines are the published coefficients and intervals are engineering search ranges, not confidence intervals.}
+\label{tab:stability-parameters}
+\small
+\begin{tabular}{llll}
+\toprule
+Parameter & Baseline & Broad interval & Function \\
+\midrule
+$\beta$ & 0.92 & $[0.80,0.98]$ & EWMA persistence \\
+$w_\sigma$ & 4.00 & $[2.50,5.50]$ & volatility contribution \\
+$w_b$ & 3.20 & $[2.00,4.50]$ & DEX-basis contribution \\
+$w_\delta$ & 1.80 & $[1.00,2.80]$ & oracle-disagreement contribution \\
+$w_u$ & 0.90 & $[0.40,1.40]$ & excess-utilisation contribution \\
+$g_r$ & 0.90 & $[0.50,1.30]$ & borrowing-rate response \\
+$g_C$ & 1.75 & $[0.80,2.80]$ & debt-ceiling response \\
+$g_\lambda$ & 0.70 & $[0.35,1.10]$ & liquidation-ratio response \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Latin-hypercube sampling is used because it stratifies every marginal range in
+a finite computer experiment \citep{McKay1979}. A deterministic 96-point broad
+pilot, including the published baseline, locates candidate robust configurations.
+The centre minimises the convergence score plus a small normalised-distance
+penalty from the published baseline. The second Latin hypercube contains exactly
+360 vectors in an axis-aligned local neighbourhood around that centre, clipped
+to the broad bounds. The procedure searches for a basin and then interrogates
+its neighbourhood; it does not claim that the selected centre is a globally
+optimal policy.
+
+For the reduced probe, the closed-loop state is
+
+\begin{equation}
+ z_t=(r_t,C_t,\lambda_t,D_t,b_t,v_t),
+ \qquad
+ v_{t+1}=\beta v_t+(1-\beta)q_t^2,
+ \label{eq:reduced-state}
+\end{equation}
+
+where $q_t=\Delta\log\widehat R_t$ and $\widehat\sigma_t=\sqrt{v_{t+1}}$.
+Debt demand falls with the rate and available ceiling, repayment reduces debt,
+accepted draws move the DEX basis, and the breaker can set new draws to zero.
+Each vector starts from nine perturbed initial states in calm, moderate, and
+crisis regimes, each evaluated with zero delay and with an eight-step (48-hour)
+control delay. For a case $c$, trajectories are normalised by state-specific
+domains. It is labelled converged only if it is finite and bounded and satisfies
+
+\begin{equation}
+ m_c<0.002,\qquad h_c<0.030,\qquad
+ d_c<0.040,\qquad d_c/d_{c,0}<0.50,
+ \label{eq:convergence-criteria}
+\end{equation}
+
+where $m_c$ is mean tail step norm, $h_c$ mean tail range, $d_c$ terminal
+ensemble spread, and $d_{c,0}$ initial ensemble spread. A parameter vector is
+\emph{robustly convergent} when all six cases are bounded, at least five of six
+converge, and the worst terminal spread is below 0.055. The continuous stability
+score preserves movement, range, spread, contraction, non-convergence, and
+unboundedness penalties so that near-threshold configurations are not treated as
+identical.
+
+The reduced probe is followed by an economic cross-check: every local vector is
+run on 192 common ARS paths and 192 common TRY paths, each containing 480
+six-hour steps. The local stage therefore evaluates 138,240 full four-month
+protocol paths. Economic safety is not inferred from convergence; bad debt,
+depeg, credit, rate, ceiling, liquidation, oracle, and pause outcomes are
+recomputed in the full model.
+
+Finally, robust vectors are scaled to the unit cube using the local sampling
+bounds. For filtration radius $\varepsilon$, the Vietoris--Rips complex includes a simplex when all pairs of its vertices lie within $\varepsilon$. Persistent homology records
+$\beta_0(\varepsilon)$, the number of connected components, and the birth and
+death radii of one-dimensional cycles \citep{Carlsson2009,Otter2017}. To avoid
+interpreting sparse eight-dimensional geometry as structure, the maximum
+$H_1$ persistence is compared with $B=30$ matched Latin-hypercube null clouds:
+
+\begin{equation}
+ p_{H_1}=\frac{1+\sum_{b=1}^{B}
+ \mathbf{1}\{M_b^{\mathrm{null}}\geq M^{\mathrm{obs}}\}}{B+1}.
+ \label{eq:topology-null}
+\end{equation}
+
+This layer asks whether the sampled stable set is locally connected and whether
+an apparent hole exceeds finite-sampling structure. It cannot establish global
+connectedness or replace a Lyapunov or Lyapunov--Krasovskii proof. Figure~\ref{fig:stability-methodology}
+shows the complete input--calculation--output pipeline. Detailed numeric outputs
+remain separate from the 6,000-path main architecture comparison.
+
+\begin{figure*}[t]
+\centering
+\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}p{0.210\textwidth}c p{0.670\textwidth}@{}}
+\flowrow{Inputs}{Monthly FX and ETH observations, controller ranges, initial-state perturbations and deterministic seeds.}
+\flowrow{Scenario design}{Moving monthly blocks, synthetic six-hour paths, a broad pilot and 360 local Latin-hypercube draws.}
+\flowrow{Two evaluations}{A reduced-state convergence probe under regime and delay variants, followed by the full economic simulator.}
+\flowrow{Reported outputs}{Tail motion, ensemble spread, credit, loss and peg metrics, plus persistence against matched null clouds.}
+\end{tabular}
+\caption{Parameter-neighbourhood methodology. Sampled controller coefficients pass through both a reduced closed-loop convergence probe and the full economic simulator before dynamical, economic and topological outputs are reported. Source: authors' design, typeset in \LaTeX.}
+\label{fig:stability-methodology}
+\end{figure*}
+
+
+
+\section{Companion working-paper records}\label{app:companion-records}
+The following unpublished studies by Niko Rokni Lamouki and Salma Soofiyan (2026)
+provide the research lineage. They are identified here as unpublished material in
+accordance with the journal's reference-list instructions.
+
+\begin{enumerate}
+\item \emph{Inflation-driven debt erosion in local-currency DeFi lending:
+Counterfactual evidence from MakerDAO ETH-A borrowing activity}.
+This study examines the borrower-side value of a depreciating liability.
+The author-supplied repository is
+\url{https://github.com/nikorokni/inflation-driven-debt-erosion-defi}.
+\item \emph{From debt erosion to protocol solvency: Path-dependent stress testing
+of local-currency DeFi lending under joint FX and crypto-collateral shocks}.
+This study introduces the loan-book and liquidation accounting.
+The author-supplied repository is
+\url{https://github.com/nikorokni/local-currency-defi-solvency-stress-test}.
+\item \emph{From debt erosion to peg stability: Liquidity provision, arbitrage
+bottlenecks, and secondary market dynamics for local-currency DeFi stablecoins}.
+This study introduces the market-capacity mechanism.
+The author-supplied repository is
+\url{https://github.com/nikorokni/local-currency-defi-peg-stability}.
+\end{enumerate}

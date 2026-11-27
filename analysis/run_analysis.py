@@ -14,6 +14,19 @@ import numpy as np
 import pandas as pd
 from matplotlib.patches import FancyBboxPatch
 
+plt.rcParams.update(
+    {
+        "font.family": "serif",
+        "font.serif": ["Latin Modern Roman", "DejaVu Serif"],
+        "mathtext.fontset": "cm",
+        "axes.titlesize": 11,
+        "axes.labelsize": 10,
+        "legend.fontsize": 9,
+        "xtick.labelsize": 9,
+        "ytick.labelsize": 9,
+    }
+)
+
 from model import (
     Architecture,
     MAIN_ARCHITECTURES,

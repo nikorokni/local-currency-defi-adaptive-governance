@@ -1,0 +1,85 @@
+\subsection{Credit-matched comparison (RQ2 and RQ3)}\label{sec:corrected-extensions}
+We repeated all six security scenarios and the three credit targets with observable oracle returns and exact execution delays. Each currency and architecture uses 2,000 common evaluation paths per setting. The new runs retain the original seeds and use the canonical order described in Section~\ref{sec:controller-reproduction}. Architecture comparisons and the equally long one- and two-source attacks are paired within the corrected runs. Comparisons with the archived results are descriptive because the canonical ordering changes how macro draws receive bridge innovations.
+
+We used bounded bisection to fit ordinary-demand multipliers for targets of 0.10, 0.15 and 0.20 using 1,000 separate calibration paths per currency. All 30 evaluation cells met the 0.01-unit target tolerance. At the 0.15 target, the full-minus-static contrast is $-4.90$ percentage points for ARS (95\% paired Monte Carlo interval $[-5.85,-4.00]$) and $-5.00$ for TRY ($[-5.90,-4.05]$). The full controller records two ARS and three TRY bad-debt events, and the adaptive median without a breaker flags exactly the same paths at this target. The 0.15 means and event frequencies are in Table~\ref{tab:credit-corrected}. Matching mean credit leaves borrower composition, collateral quality and exposure timing free to differ.
+
+\begin{table}[t]
+\centering\small
+\caption{Corrected matched-credit outcomes at the 0.15 target. Each cell uses 2,000 common evaluation paths. Credit is cumulative accepted issuance in initial-ceiling units.}\label{tab:credit-corrected}
+\begin{tabular}{llrr}
+\toprule
+Currency & Design & Mean credit & Bad debt (\%)\\
+\midrule
+ARS & Static composite & 0.1496 & 5.00\\
+ARS & Static median & 0.1507 & 4.95\\
+ARS & Delayed DAO & 0.1491 & 0.65\\
+ARS & Adaptive median & 0.1507 & 0.10\\
+ARS & Adaptive + breaker & 0.1519 & 0.10\\
+TRY & Static composite & 0.1504 & 5.15\\
+TRY & Static median & 0.1504 & 7.50\\
+TRY & Delayed DAO & 0.1474 & 1.15\\
+TRY & Adaptive median & 0.1488 & 0.15\\
+TRY & Adaptive + breaker & 0.1495 & 0.15\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:credit-frontier} shows the corrected risk--credit frontier for the three sampled targets. The paired intervals condition on the scenario generator and frozen demand multipliers.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{Fig4.pdf}
+\caption{Corrected risk--credit frontier. Squares mark non-dominated points for each currency and event metric among the sampled policies; connecting lines guide the eye between targets. Source: authors' simulations using Python and Matplotlib.}\label{fig:credit-frontier}
+\end{figure}
+
+\subsection{Correlated source manipulation and staleness (RQ1 and RQ3)}
+The security runs replace baseline attacks and the associated opportunistic
+demand increment with controlled overlays. The main contrast adds a reference-feed
+shift to the same eight-step DEX collateral-price shift of 0.40 log units, with
+identical timing and market draws. The overlay start is independent of the market
+innovations. Separate staleness scenarios delay observations without adding a price
+shift. One aligns reference staleness with the largest interior ETH decline to
+test the interaction with ordinary market volatility. Stale DEX quotes retain the
+current modelled FX discount on lagged FX levels.
+
+
+For the full controller, the 48-hour two-source price shift raises mean absolute log-ratio error from about 1.03 to 1.65 log percentage points in both currencies, relative to the equally long DEX-only attack. Mean capped time to the first open step after the attack increases from 21.5 to 70.5 hours in ARS and from 83.2 to 132.7 hours in TRY. Under the two-source attack, 0.70\% and 4.55\% of paths, respectively, reach the end of follow-up before reopening. These are capped recovery measures for the breaker state. Outstanding credit limits can still prevent borrowing after reopening. The full scenario results include pauses, issuance, bad debt, depeg and paired Monte Carlo intervals.
+
+
+\subsection{Observed ETH collateral prices and imposed delays (RQ1)}\label{sec:extended-validation}
+
+We retrieved Ethereum mainnet Chainlink ETH/USD \texttt{AnswerUpdated} logs and WETH/USDC Uniswap v3 swap logs for 4--6 August 2024 UTC. Contract state checks reproduced six sampled prices and confirmed the pool token order. This retrospective stress window was selected for illustration. On a five-minute grid, each series was aligned using its last available observation. Coinbase ETH/USD candles were eligible only at bucket close. The pool observation is the post-swap marginal quote in USDC. Treating USDC at par for this diagnostic introduces a denomination approximation, and the venue observations may share underlying price information. Contract addresses and the exact queries are given in \texttt{documentation/SOURCES.md}. The analysis covers the ETH collateral leg.
+
+There were 516 Chainlink updates in the window. The median inter-update interval was 4.4 minutes, the 95th percentile 32.0 minutes, and the maximum 61.0 minutes. One interval exceeded 60 minutes. The reported update and inclusion-block timestamps agreed for the observed events. These timestamps establish on-chain availability and cannot identify the time from an off-chain market move to an oracle observation. The 95th percentile of Chainlink age at the 864 grid points was 44.4 minutes. In this window, the original six-hour decision grid is substantially coarser than the collateral feed cadence. The result does not calibrate the official FX delay or establish a universal heartbeat.
+
+Figure~\ref{fig:oracle-validation} compares absolute log-price gaps against the exchange close. The Chainlink 95th percentile rose from 0.51 log percentage points over the full grid to 0.71 among the 44 largest absolute five-minute moves. In the counterfactual replay, lagging Chainlink by six hours gave a median-of-three gap with a 95th percentile of 0.09 log percentage points. Lagging both Chainlink and the pool by six hours increased it to 15.60. The exchange price is both the fresh third input and the comparison mark, so the former gap has a mechanical advantage. These are prescribed delay scenarios on observed prices, separate from observed source failures.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{Fig5.pdf}
+\caption{Observed ETH/USD update timing and descriptive replay gaps. Coinbase five-minute close is the comparison mark and fresh third median input. Delay scenarios impose a six-hour lag on Chainlink alone or on Chainlink and the DEX simultaneously; pool observations are swap-event prices in USDC. Source: authors' calculations from the documented on-chain and exchange records using Python and Matplotlib.}\label{fig:oracle-validation}
+\end{figure}
+
+\subsection{Market liquidity and borrower response (RQ3)} With observable returns and exact execution delays, we halved and doubled modelled DEX depth and borrower rate elasticity one at a time on 2,000 common canonical paths per currency. The controller coefficients remained fixed. At half the baseline depth, severe-depeg incidence for the full architecture increased from 0 to 30.70\% in ARS and from 26.00 to 55.15\% in TRY (Table~\ref{tab:market-depth}). The paired increases were 30.70 percentage points (95\% Monte Carlo interval $[28.80,32.85]$) and 29.15 points ($[27.15,31.05]$), respectively. Halving rate elasticity increased the pause share from 29.58\% to 51.19\% in ARS and from 30.00\% to 50.92\% in TRY. The supplement includes all architectures, settings and paired intervals.
+
+\begin{table}[t]
+\centering\small
+\caption{Corrected market-depth sensitivity of the adaptive architecture with a breaker. Each currency and depth cell uses 2,000 paired scenario paths. Credit is in initial-ceiling units.}\label{tab:market-depth}
+\begin{tabular}{llrrr}
+\toprule
+Currency & DEX depth & Bad debt (\%) & Severe depeg (\%) & Credit\\
+\midrule
+ARS & Half & 0.10 & 30.70 & 0.122\\
+ARS & Baseline & 0.10 & 0.00 & 0.204\\
+ARS & Double & 0.15 & 0.00 & 0.274\\
+TRY & Half & 0.10 & 55.15 & 0.160\\
+TRY & Baseline & 0.10 & 26.00 & 0.227\\
+TRY & Double & 0.15 & 14.65 & 0.284\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Later-period monthly replay (RQ3)} Using observable returns and exact execution delays, we froze the controller coefficients and replayed the 21 overlapping four-month windows in the August 2023--July 2025 joint monthly returns. The later panel uses archived OECD/FRED FX levels and the final daily Coin Metrics \texttt{PriceUSD} observation per month. Its high-frequency dynamics come from the synthetic bridge. The full architecture had six severe-depeg events in 21 later ARS windows and zero in 21 TRY windows. The same corrected construction on the 39 original-period windows gave zero and seven, respectively. These counts also occur in the separately archived legacy replay. All four architectures recorded zero material bad-debt events in the later corrected windows. The static composite crossed the severe-depeg threshold in all 21 later windows in each currency. Overlap and the small window counts limit inference about rare events. This exercise holds out the monthly observations by calendar time and evaluates scenario behaviour with an unchanged policy.
+
+\subsection{Local convergence and parameter robustness (RQ2)}
+In the stability experiment in Appendix~\ref{app:stability}, the original coefficients passed four of six reduced-probe cases and missed the robust-convergence criterion. The search-selected neighbourhood passed for all 360 sampled vectors. The observed maximum $H_1$ persistence was 0.1844, with an exploratory null-cloud tail fraction of 0.9355. The reduced probe and economic simulator address distinct criteria. Those results describe the selected local sample and do not establish stability across untested parameters or regimes.

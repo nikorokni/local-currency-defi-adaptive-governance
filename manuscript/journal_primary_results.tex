@@ -1,0 +1,31 @@
+\subsection{Corrected architecture comparison (RQ2 and RQ3)}\label{sec:controller-reproduction}
+
+The primary experiments use canonical path ordering, observable oracle returns and exact execution delays. Appendix~\ref{app:reconciliation} documents the archive discrepancy and the four-way comparison on canonical paths. The five designs below include a fixed-policy median benchmark to distinguish the aggregation change from joint adaptive control.
+
+On each set of 6,000 common canonical paths per currency, we crossed the legacy and corrected definitions of volatility and execution timing. The observable variant uses $q_0=0$ followed by $q_t=\log(\widehat R_t/\widehat R_{t-1})$, with the same EWMA memory and initial variance. It uses the prices available to each architecture, including the static composite. The volatility input also enters the liquidation haircut, so substituting it can affect losses under a static policy. The timing variant executes at the configured step, with 48 hours equal to eight six-hour steps and zero hours allowing same-step application. The proposals still use the state available at computation. Thresholds, the credit process, and the archived scenario generator are otherwise held fixed.
+
+\begin{table}[t]
+\centering\small
+\caption{Results with observable oracle returns and exact execution timing. Each cell uses 6,000 paired four-month scenarios. Depeg denotes crossing the 0.10 log-basis threshold, and credit is cumulative issuance in initial-ceiling units.}\label{tab:corrected-controller}
+\journalfit{\input{controller_corrected.tex}}
+\end{table}
+
+Bad-debt incidence was 0.10\% for ARS and 0.05\% for TRY, compared with 15.72\% and 14.70\% under the static composite (Table~\ref{tab:corrected-controller}). Paired Monte Carlo 95\% intervals for the full-minus-static contrast were $[-16.53,-14.70]$ and $[-15.50,-13.75]$ percentage points. The incremental bad-debt differences from adding the breaker to the corrected adaptive median were small, and both paired intervals included zero. The breaker more clearly reduced severe-depeg incidence, from 45.58\% to zero in ARS and from 56.62\% to 24.87\% in TRY. The full design also accepted about a third as much new credit as the static composite. The breaker paused new borrowing for 29.64\% and 30.25\% of intervals in ARS and TRY, respectively.
+
+\subsection{Oracle quality and governance execution delay (RQ1 and RQ4)}
+The fixed-policy median produced more material bad-debt events than the static
+composite in both currencies. Median aggregation changes both the FX and collateral
+valuations, so its effect on insolvency depends on when those valuations trigger
+liquidation. Lower average price error therefore need not imply lower loss.
+The archived latency and basis grid illustrates how an official premium can
+trigger liquidation early by inflating the marked debt value
+(Appendix~\ref{app:archive}). The corrected security overlays below distinguish
+mispricing from stale observation.
+
+Figure~\ref{fig:corrected-delay} shows the corrected timing sweep without a breaker, which uses 1,200 common paths per currency and setting. Raising the delay from zero to 24 hours increased severe-depeg incidence from 46.42\% to 84.92\% for ARS and from 54.42\% to 72.50\% for TRY. At 48 hours all simulated paths crossed the threshold in both currencies. The replication package reports all six delays, path-level outcomes and paired intervals for the four-way controller comparison. These estimates condition on the common scenario generator and do not identify a live deployment effect.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.87\textwidth]{Fig3.pdf}
+\caption{Corrected execution-delay sweep for the adaptive median without a breaker. Each point uses 1,200 common four-month scenarios per currency; severe depeg means crossing the 0.10 log-basis threshold. Source: authors' simulations using Python and Matplotlib.}\label{fig:corrected-delay}
+\end{figure}

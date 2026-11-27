@@ -61,14 +61,14 @@ flowchart TD
 
 | Outcome | ARS | TRY |
 |---|---:|---:|
-| Static architecture — paths with bad debt | 15.4% | 14.0% |
-| Full architecture — paths with bad debt | 0.28% | 0.20% |
+| Static composite — paths with bad debt | 15.72% | 14.70% |
+| Full controller — paths with bad debt | 0.10% | 0.05% |
 | Severe DEX discount under static / 48h DAO | 100% | 100% |
 | Severe DEX discount under full architecture | 0% | 25% |
 | Breaker active share | 28.0% | 29.1% |
 | Issuance retained under full architecture | 0.20–0.22 of baseline | 0.20–0.22 of baseline |
 
-Attack intensity exposes the value of layered controls: raising attack magnitude from 0 to 2× increases the static system's bad-debt incidence from 14.4% to 20.4%, while the multi-source-oracle plus breaker architecture remains at 0.33% in the pooled result.
+The corrected journal analysis also reports a matched-credit comparison. At a mean cumulative-credit target of 0.15 initial-ceiling units, the full controller lowers simulated bad-debt incidence by 4.90 percentage points for ARS and 5.00 points for TRY relative to the fixed-policy composite oracle.
 
 The trade-off is explicit: protection improves sharply, but issuance falls from roughly 0.70 under the static baseline to 0.20–0.22 under the full architecture.
 
@@ -84,6 +84,7 @@ The trade-off is explicit: protection improves sharply, but issuance falls from 
 | [`manuscript/`](manuscript/) | LaTeX source and compiled paper |
 | [`stability_report/`](stability_report/) | LaTeX source for the separate stability/topology report |
 | [`documentation/`](documentation/) | Data, replication, and shadow-mode documentation |
+| [`documentation/COMMENT_RESPONSE.md`](documentation/COMMENT_RESPONSE.md) | Point-by-point record of the annotated-manuscript revisions |
 | [`output/pdf/stability_topology_report.pdf`](output/pdf/stability_topology_report.pdf) | Compiled 360-point experiment report |
 
 ## Reproduce
